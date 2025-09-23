@@ -1,0 +1,100 @@
+services:
+  postgres:
+    image: postgres:16.2
+    restart: always
+    environment:
+      POSTGRES_DB: ${POSTGRESQL_DATABASE}
+      POSTGRES_USER: ${POSTGRESQL_USERNAME}
+      POSTGRES_PASSWORD: ${POSTGRESQL_PASSWORD}
+    healthcheck:
+      test: "/usr/bin/pg_isready --dbname=${POSTGRESQL_DATABASE} --username=${POSTGRESQL_USERNAME} || exit 1"
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+
+  dev-frontend:
+    image: node:20-alpine
+    working_dir: /frontend
+    volumes:
+      - ./services/frontend/frontend:/frontend
+    command: npm run dev:webpack
+
+  backend-migrations:
+    build:
+      context: ./migrations
+      dockerfile: Dockerfile
+    env_file:
+      - .env
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: on-failure:3
+    volumes:
+      - ./migrations:/migrations
+
+  auth:
+    build:
+      context: ./services
+      dockerfile: auth/Dockerfile.dev
+    working_dir: /services/auth
+    volumes:
+      - ./services:/services
+    env_file:
+      - .env
+    depends_on:
+      postgres:
+        condition: service_healthy
+      backend-migrations:
+        condition: service_completed_successfully
+
+  messaging:
+    build:
+      context: ./services
+      dockerfile: messaging/Dockerfile.dev
+    working_dir: /services/messaging
+    volumes:
+      - ./services:/services
+    env_file:
+      - .env
+    depends_on:
+      postgres:
+        condition: service_healthy
+      backend-migrations:
+        condition: service_completed_successfully
+
+  frontend:
+    build:
+      context: ./services
+      dockerfile: frontend/Dockerfile.dev
+    working_dir: /services/frontend
+    volumes:
+      - ./services:/services
+    env_file:
+      - .env
+    depends_on:
+      messaging:
+        condition: service_started
+      auth:
+        condition: service_started
+
+  gateway:
+    build:
+      context: ./services
+      dockerfile: gateway/Dockerfile.dev
+    working_dir: /services/gateway
+    ports:
+      - "3000:8080"
+    volumes:
+      - ./services:/services
+    env_file:
+      - .env
+    depends_on:
+      - frontend
+      - auth
+      - messaging
+
+volumes:
+  postgres-data:
+    name: postgres-data

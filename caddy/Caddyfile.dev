@@ -1,0 +1,8 @@
+http://localhost:3000 {
+    handle /auth* {
+        reverse_proxy auth:8080
+    }
+    handle /* {
+        reverse_proxy messaging:8080
+    }
+}

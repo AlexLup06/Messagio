@@ -1,0 +1,22 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: auth
+  namespace: messaging-demo
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: auth } }
+  template:
+    metadata:
+      labels: { app: auth }
+    spec:
+      containers:
+        - name: auth
+          image: messaging-app/auth:latest
+          imagePullPolicy: IfNotPresent
+          ports: [{ containerPort: 8081 }]
+          env:
+            - name: JWT_SECRET
+              valueFrom: { secretKeyRef: { name: postgres-secret, key: JWT_SECRET } }
+            - name: DATABASE_DSN
+              value: "host=postgres port=5432 user=app password=app dbname=app sslmode=disable"

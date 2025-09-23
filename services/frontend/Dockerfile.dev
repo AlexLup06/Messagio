@@ -1,0 +1,13 @@
+FROM golang:1.24-alpine3.21
+
+RUN go install github.com/a-h/templ/cmd/templ@v0.3.943
+RUN go install github.com/bokwoon95/wgo@latest
+
+WORKDIR /services/frontend
+
+COPY . /services
+
+RUN go mod download
+
+CMD ["wgo", "-file=.go", "-file=.templ", "-xfile=_templ.go", "templ" ,"generate" ,"::", "go" ,"run" ,"main.go"]
+
