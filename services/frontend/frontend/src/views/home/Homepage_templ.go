@@ -43,7 +43,7 @@ func Homepage() templ.Component {
 				}()
 			}
 			ctx = templ.InitializeContext(ctx)
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<div id=\"body-section\">Test Messaging!!!</div>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<div id=\"body-section\">Test Messaging!!!<div><a hx-get=\"/auth/signup\" hx-target=\"body\" hx-push-url=\"true\" class=\"cursor-pointer underline text-blue-800\">Signup</a></div><div><a hx-get=\"/auth/login\" hx-target=\"body\" hx-push-url=\"true\" class=\"cursor-pointer underline text-blue-800\">Login</a></div></div>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

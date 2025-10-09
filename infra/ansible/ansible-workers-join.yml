@@ -1,0 +1,83 @@
+---
+- hosts: workers
+  become: yes
+  gather_facts: yes
+  vars:
+    control_node: master-node  # Update if your control plane host has a different inventory name
+
+  tasks:
+    - name: Ensure kubelet is running and enabled
+      systemd:
+        name: kubelet
+        state: started
+        enabled: yes
+
+    - name: Check if node already registered in cluster
+      delegate_to: "{{ control_node }}"
+      become: yes
+      shell: |
+        kubectl get nodes --no-headers -o custom-columns=":metadata.name" | grep -w {{ inventory_hostname }} || true
+      register: node_in_cluster
+
+    - name: Remove kubelet.conf if node not in cluster
+      file:
+        path: /etc/kubernetes/kubelet.conf
+        state: absent
+      when: node_in_cluster.stdout == ""
+
+    - name: Get join command from control node
+      delegate_to: "{{ control_node }}"
+      become: yes
+      shell: kubeadm token create --print-join-command
+      register: kubeadm_join_cmd
+      when: node_in_cluster.stdout == ""
+
+    - name: Copy join command to worker
+      copy:
+        content: "{{ kubeadm_join_cmd.stdout }}"
+        dest: /tmp/kubernetes_join_command
+        mode: 0700
+      when: node_in_cluster.stdout == ""
+
+
+    - name: Attempt to join worker node
+      shell: sh /tmp/kubernetes_join_command
+      register: join_output
+      ignore_errors: yes
+      when: node_in_cluster.stdout == ""
+
+    - name: Reset node if join failed due to preflight errors
+      shell: |
+        systemctl stop kubelet containerd || true
+        kubeadm reset -f
+        systemctl start containerd kubelet
+      when: 
+        - node_in_cluster.stdout == ""
+        - join_output is defined
+        - join_output.rc is defined
+        - join_output.rc != 0
+      register: reset_result
+      ignore_errors: yes
+
+    - name: Retry join after reset
+      shell: sh /tmp/kubernetes_join_command
+      register: join_retry_output
+      when: 
+        - node_in_cluster.stdout == ""
+        - join_output is defined
+        - join_output.rc is defined
+        - join_output.rc != 0
+      ignore_errors: yes
+
+    - name: Debug join status
+      debug:
+        msg: >-
+          {% if node_in_cluster.stdout != "" %}
+            Node {{ inventory_hostname }} already part of the cluster.
+          {% elif join_output is defined and join_output.rc == 0 %}
+            Node {{ inventory_hostname }} successfully joined on first try.
+          {% elif join_retry_output is defined and join_retry_output.rc == 0 %}
+            Node {{ inventory_hostname }} successfully rejoined after reset.
+          {% else %}
+            Node {{ inventory_hostname }} failed to join or was skipped.
+          {% endif %}

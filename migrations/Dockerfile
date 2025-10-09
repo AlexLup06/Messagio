@@ -1,5 +1,5 @@
 ARG ALPINE_VERSION=3.19
-ARG GO_VERSION=1.23.1 
+ARG GO_VERSION=1.22.2
 
 FROM golang:${GO_VERSION}-alpine${ALPINE_VERSION} as base
 
@@ -11,4 +11,4 @@ WORKDIR /migrations
 
 COPY . .
 
-CMD ["sql-migrate", "up", "-env=development" , "-config=dbconfig.yaml"]
+CMD sh -c "sql-migrate up -env=auth -config=dbconfig.yaml && sql-migrate up -env=messaging -config=dbconfig.yaml"

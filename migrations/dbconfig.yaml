@@ -1,6 +1,13 @@
-development:
+auth:
   dialect: postgres
-  datasource: host=${POSTGRESQL_HOST} port=${POSTGRESQL_PORT} dbname=${POSTGRESQL_DATABASE} user=${POSTGRESQL_USERNAME} password=${POSTGRESQL_PASSWORD} sslmode=disable
+  datasource: host=${POSTGRESQL_AUTH_HOST} port=${POSTGRESQL_AUTH_PORT} dbname=${POSTGRESQL_AUTH_DATABASE} user=${POSTGRESQL_AUTH_USERNAME} password=${POSTGRESQL_AUTH_PASSWORD} sslmode=disable
   schema: public
-  dir: .
-  table: backend_migrations
+  dir: ./auth
+  table: backend_migrations_auth
+
+messaging:
+  dialect: postgres
+  datasource: host=${POSTGRESQL_MESSAGING_HOST} port=${POSTGRESQL_MESSAGING_PORT} dbname=${POSTGRESQL_MESSAGING_DATABASE} user=${POSTGRESQL_MESSAGING_USERNAME} password=${POSTGRESQL_MESSAGING_PASSWORD} sslmode=disable
+  schema: public
+  dir: ./messaging
+  table: backend_migrations_messaging

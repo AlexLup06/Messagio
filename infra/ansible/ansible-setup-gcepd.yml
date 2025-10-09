@@ -1,0 +1,82 @@
+---
+- name: Run GCE PD CSI Driver setup on master using admin credentials
+  hosts: master
+  become: yes
+  gather_facts: no
+
+  vars:
+    project_id: "agisit-2526-website-1117011"
+    admin_sa_email: "thisisadmin@agisit-2526-website-1117011.iam.gserviceaccount.com"
+    local_admin_keyfile: "/root/infra/ansible/agisit-2526-website-1117011-9c83fd12e588.json"
+    remote_admin_keyfile: "/root/admin-sa-key.json"
+    gce_pd_sa_name: "my-gce-pd-csi-sa"
+    gce_pd_sa_dir: "/root/gce-pd-sa-creds"
+    repo_dir: "/root/go/src/sigs.k8s.io/gcp-compute-persistent-disk-csi-driver"
+
+  tasks:
+    - name: Ensure credentials directory exists on master
+      file:
+        path: "{{ gce_pd_sa_dir }}"
+        state: directory
+        mode: '0700'
+
+    - name: Copy admin service account key to master node
+      copy:
+        src: "{{ local_admin_keyfile }}"
+        dest: "{{ remote_admin_keyfile }}"
+        owner: root
+        group: root
+        mode: '0600'
+
+    - name: Activate admin service account credentials on master
+      shell: |
+        gcloud auth activate-service-account {{ admin_sa_email }} \
+          --key-file {{ remote_admin_keyfile }} \
+          --project {{ project_id }}
+      args:
+        executable: /bin/bash
+
+    - name: Set default project for gcloud
+      shell: gcloud config set project {{ project_id }}
+      args:
+        executable: /bin/bash
+
+    - name: Verify active account
+      shell: gcloud auth list --filter=status:ACTIVE --format="value(account)"
+      register: auth_list
+      changed_when: false
+
+    - debug:
+        msg:
+          - "✅ Active account on master: {{ auth_list.stdout }}"
+          - "Using project: {{ project_id }}"
+
+
+
+    - name: Clone GCE PD CSI Driver repository (release-1.10 branch)
+      git:
+        repo: "https://github.com/kubernetes-sigs/gcp-compute-persistent-disk-csi-driver.git"
+        dest: "/root/go/src/sigs.k8s.io/gcp-compute-persistent-disk-csi-driver"
+        version: release-1.10
+        single_branch: yes
+
+
+    - name: Run GCE PD CSI Driver setup script
+      shell: |
+        cd /root/go/src/sigs.k8s.io/gcp-compute-persistent-disk-csi-driver/deploy
+        yes y | PROJECT={{ project_id }} \
+        GCE_PD_SA_NAME={{ gce_pd_sa_name }} \
+        GCE_PD_SA_DIR=/root/gce-pd-sa-creds \
+        GOPATH=/root/go \
+        ENABLE_KMS=false ENABLE_KMS_ADMIN=false \
+        ./setup-project.sh
+      args:
+        executable: /bin/bash
+      environment:
+        CLOUDSDK_AUTH_CREDENTIAL_FILE_OVERRIDE: "{{ remote_admin_keyfile }}"
+      register: setup_result
+
+
+    - name: Show setup output
+      debug:
+        var: setup_result.stdout_lines

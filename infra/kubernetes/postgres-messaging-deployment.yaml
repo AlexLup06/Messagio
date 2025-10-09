@@ -1,0 +1,38 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: postgres-messaging
+spec:
+  serviceName: postgres-messaging
+  replicas: 1
+  selector:
+    matchLabels:
+      app: postgres-messaging
+  template:
+    metadata:
+      labels:
+        app: postgres-messaging
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:16.2
+          ports:
+            - containerPort: 5432
+          envFrom:
+            - configMapRef:
+                name: app-config
+            - secretRef:
+                name: app-secrets
+          volumeMounts:
+            - name: postgres-data
+              mountPath: /var/lib/postgresql/data
+  volumeClaimTemplates:
+    - metadata:
+        name: postgres-data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests:
+            storage: 2Gi
+        # Optional: uncomment for SSD-backed persistent disks
+        storageClassName: standard

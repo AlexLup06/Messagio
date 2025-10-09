@@ -1,0 +1,40 @@
+---
+- name: Create GCE PD 'standard' StorageClass
+  hosts: master
+  become: yes
+  gather_facts: yes
+
+  tasks:
+    - name: Ensure kubectl is available
+      ansible.builtin.shell: |
+        which kubectl || { echo "❌ kubectl not found"; exit 1; }
+      args:
+        executable: /bin/bash
+
+    - name: Create 'standard' GCE Persistent Disk StorageClass using kubectl
+      ansible.builtin.shell: |
+        cat <<'EOF' | kubectl apply -f -
+        apiVersion: storage.k8s.io/v1
+        kind: StorageClass
+        metadata:
+          name: standard
+        provisioner: pd.csi.storage.gke.io
+        parameters:
+          type: pd-standard
+        reclaimPolicy: Delete
+        volumeBindingMode: WaitForFirstConsumer
+        allowVolumeExpansion: true
+        EOF
+      args:
+        executable: /bin/bash
+
+    - name: Verify StorageClass creation
+      ansible.builtin.shell: kubectl get storageclass
+      register: sc_list
+      changed_when: false
+
+    - name: Display StorageClass list
+      ansible.builtin.debug:
+        msg:
+          - "✅ Successfully created 'standard' StorageClass for GCE Persistent Disk."
+          - "{{ sc_list.stdout }}"

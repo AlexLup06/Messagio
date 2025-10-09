@@ -1,0 +1,60 @@
+---
+- name: Install and configure NGINX Ingress Controller on Kubernetes
+  hosts: master
+  become: yes
+  vars:
+    ingress_manifest_url: "https://raw.githubusercontent.com/kubernetes/ingress-nginx/main/deploy/static/provider/cloud/deploy.yaml"
+    ingress_namespace: "ingress-nginx"
+
+  tasks:
+    - name: Ensure Kubernetes cluster is reachable
+      command: kubectl version --client
+      register: kube_status
+      failed_when: kube_status.rc != 0
+      changed_when: false
+
+
+    - name: Apply NGINX Ingress Controller manifest
+      shell: |
+        kubectl apply -f {{ ingress_manifest_url }}
+      args:
+        executable: /bin/bash
+      register: ingress_apply
+      changed_when: "'created' in ingress_apply.stdout or 'configured' in ingress_apply.stdout"
+
+    - name: Wait for Ingress Controller pods to be ready
+      shell: |
+        kubectl -n {{ ingress_namespace }} get pods -l app.kubernetes.io/component=controller \
+        -o jsonpath='{.items[*].status.containerStatuses[*].ready}'
+      register: ingress_ready
+      until: "'true' in ingress_ready.stdout"
+      retries: 30      # wait up to 5 minutes
+      delay: 10
+      changed_when: false
+
+    - name: Patch Ingress Controller service type to NodePort (bare-metal access)
+      shell: |
+        kubectl patch svc ingress-nginx-controller -n {{ ingress_namespace }} -p '{
+          "spec": {
+            "type": "NodePort",
+            "ports": [
+              {"port":80,"nodePort":30080,"protocol":"TCP","name":"http"},
+              {"port":443,"nodePort":30443,"protocol":"TCP","name":"https"}
+            ]
+          }
+        }'
+      args:
+        executable: /bin/bash
+      register: ingress_patch
+      changed_when: "'patched' in ingress_patch.stdout or 'configured' in ingress_patch.stdout"
+
+    - name: Display ingress-nginx service info
+      command: kubectl get svc -n {{ ingress_namespace }}
+      register: ingress_svc
+      changed_when: false
+
+    - name: Show final status
+      debug:
+        msg:
+          - "✅ NGINX Ingress Controller deployed successfully!"
+          - "{{ ingress_svc.stdout }}"

@@ -1,18 +1,33 @@
 services:
-  postgres:
+  postgres-auth:
     image: postgres:16.2
     restart: always
     environment:
-      POSTGRES_DB: ${POSTGRESQL_DATABASE}
-      POSTGRES_USER: ${POSTGRESQL_USERNAME}
-      POSTGRES_PASSWORD: ${POSTGRESQL_PASSWORD}
+      POSTGRES_DB: ${POSTGRESQL_AUTH_DATABASE}
+      POSTGRES_USER: ${POSTGRESQL_AUTH_USERNAME}
+      POSTGRES_PASSWORD: ${POSTGRESQL_AUTH_PASSWORD}
     healthcheck:
-      test: "/usr/bin/pg_isready --dbname=${POSTGRESQL_DATABASE} --username=${POSTGRESQL_USERNAME} || exit 1"
+      test: ["CMD-SHELL", "pg_isready --dbname=${POSTGRESQL_AUTH_DATABASE} --username=${POSTGRESQL_AUTH_USERNAME} || exit 1"]
       interval: 10s
       timeout: 5s
       retries: 5
     volumes:
-      - postgres-data:/var/lib/postgresql/data
+      - postgres-auth-data:/var/lib/postgresql/data
+
+  postgres-messaging:
+    image: postgres:16.2
+    restart: always
+    environment:
+      POSTGRES_DB: ${POSTGRESQL_MESSAGING_DATABASE}
+      POSTGRES_USER: ${POSTGRESQL_MESSAGING_USERNAME}
+      POSTGRES_PASSWORD: ${POSTGRESQL_MESSAGING_PASSWORD}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready --dbname=${POSTGRESQL_MESSAGING_DATABASE} --username=${POSTGRESQL_MESSAGING_USERNAME} || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    volumes:
+      - postgres-messaging-data:/var/lib/postgresql/data
 
   dev-frontend:
     image: node:20-alpine
@@ -28,7 +43,9 @@ services:
     env_file:
       - .env
     depends_on:
-      postgres:
+      postgres-messaging:
+        condition: service_healthy
+      postgres-auth:
         condition: service_healthy
     restart: on-failure:3
     volumes:
@@ -44,7 +61,7 @@ services:
     env_file:
       - .env
     depends_on:
-      postgres:
+      postgres-auth:
         condition: service_healthy
       backend-migrations:
         condition: service_completed_successfully
@@ -59,7 +76,7 @@ services:
     env_file:
       - .env
     depends_on:
-      postgres:
+      postgres-messaging:
         condition: service_healthy
       backend-migrations:
         condition: service_completed_successfully
@@ -96,5 +113,7 @@ services:
       - messaging
 
 volumes:
-  postgres-data:
-    name: postgres-data
+  postgres-auth-data:
+    name: postgres-auth-data
+  postgres-messaging-data:
+    name: postgres-messaging-data

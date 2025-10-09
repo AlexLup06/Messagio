@@ -12,14 +12,14 @@ import (
 
 // Config is the configuration for the database.
 type Config struct {
-	Host     string `env:"POSTGRESQL_HOST, required"`
-	Port     int    `env:"POSTGRESQL_PORT, required"`
-	Username string `env:"POSTGRESQL_USERNAME, required"`
-	Password string `env:"POSTGRESQL_PASSWORD, required"`
-	Database string `env:"POSTGRESQL_DATABASE, required"`
-	Timezone string `env:"POSTGRESQL_TIMEZONE, required"`
-	Schema   string `env:"POSTGRESQL_SCHEMA, required"`
-	LogSql   bool   `env:"POSTGRESQL_LOG_SQL, required"`
+	Host     string `env:"POSTGRESQL_MESSAGING_HOST, required"`
+	Port     int    `env:"POSTGRESQL_MESSAGING_PORT, required"`
+	Username string `env:"POSTGRESQL_MESSAGING_USERNAME, required"`
+	Password string `env:"POSTGRESQL_MESSAGING_PASSWORD, required"`
+	Database string `env:"POSTGRESQL_MESSAGING_DATABASE, required"`
+	Timezone string `env:"POSTGRESQL_MESSAGING_TIMEZONE, required"`
+	Schema   string `env:"POSTGRESQL_MESSAGING_SCHEMA, required"`
+	LogSql   bool   `env:"POSTGRESQL_MESSAGING_LOG_SQL, required"`
 }
 
 type Client struct {

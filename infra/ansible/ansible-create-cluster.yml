@@ -1,0 +1,55 @@
+---
+- hosts: master
+  become: yes
+  become_user: root
+  become_method: sudo
+  tasks:
+    - name: Initialize the Kubernetes cluster
+      shell: |
+        kubeadm reset --force
+        kubeadm init --pod-network-cidr=10.244.0.0/16 --ignore-preflight-errors=NumCPU
+      args:
+        chdir: $HOME
+      register: cluster_init
+      changed_when: "'initialized' in cluster_init.stdout or 'Your Kubernetes control-plane has initialized' in cluster_init.stdout"
+
+    - name: Create .kube directory for root
+      file:
+        path: $HOME/.kube
+        state: directory
+        mode: 0755
+
+    - name: Copy admin.conf to root's kube config
+      copy:
+        src: /etc/kubernetes/admin.conf
+        dest: $HOME/.kube/config
+        remote_src: yes
+
+    - name: Install Calico CNI network plugin
+      shell: kubectl apply -f https://docs.projectcalico.org/manifests/calico.yaml
+      args:
+        chdir: $HOME
+
+    - name: Wait for Calico pods to be ready
+      shell: |
+        kubectl -n kube-system get pods -l k8s-app=calico-node -o jsonpath='{.items[*].status.containerStatuses[*].ready}'
+      register: calico_ready
+      until: "'true' in calico_ready.stdout"
+      retries: 30
+      delay: 10
+      changed_when: false
+
+
+    - name: Get the token for joining the worker nodes
+      shell: kubeadm token create --print-join-command
+      register: kubernetes_join_command
+
+    - debug:
+        msg: "{{ kubernetes_join_command.stdout }}"
+
+    - name: Copy join command to local file
+      local_action:
+        module: copy
+        content: "{{ kubernetes_join_command.stdout_lines[0] }}"
+        dest: "/tmp/kubernetes_join_command"
+        mode: "0777"

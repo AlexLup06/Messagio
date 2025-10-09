@@ -1,0 +1,10 @@
+---
+- hosts: master
+  become: yes
+  become_method: sudo
+  tasks:
+    - name: Delete all Kubernetes manifests
+      shell: |
+        kubectl delete -f /home/ubuntu/kubernetes/services/ --ignore-not-found
+        kubectl delete -f /home/ubuntu/kubernetes/ --ignore-not-found
+        kubectl delete -f /home/ubuntu/kubernetes/config/ --ignore-not-found

@@ -29,7 +29,7 @@ func GoogleSignin(inOrUp string) templ.Component {
 			templ_7745c5c3_Var1 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<script src=\"https://accounts.google.com/gsi/client\" async></script><div id=\"g_id_onload\" data-client_id=\"603462681713-cj5cbhrv3m4oaj83s0ochvl7vckeait8.apps.googleusercontent.com\" data-login_uri=\"http://localhost:3000/api/auth/google\" data-auto_prompt=\"true\"></div><!-- Custom Button --><button id=\"google-signin-btn\" class=\"relative w-full flex items-center cursor-pointer justify-center gap-3 h-12 px-4 border-2 border-gray-200 rounded-xl\n\t\t\t bg-white hover:bg-gray-50 transition text text-gray-700\"><img src=\"https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg\" class=\"h-4.5 w-4.5\" alt=\"Google logo\"> <span>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<script src=\"https://accounts.google.com/gsi/client\" async></script><div id=\"g_id_onload\" data-client_id=\"603462681713-cj5cbhrv3m4oaj83s0ochvl7vckeait8.apps.googleusercontent.com\" data-login_uri=\"http://localhost:3000/api/auth/public/google\" data-auto_prompt=\"true\"></div><!-- Custom Button --><button id=\"google-signin-btn\" class=\"relative w-full flex items-center cursor-pointer justify-center gap-3 h-12 px-4 border-2 border-gray-200 rounded-xl\n\t\t\t bg-white hover:bg-gray-50 transition text text-gray-700\"><img src=\"https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg\" class=\"h-4.5 w-4.5\" alt=\"Google logo\"> <span>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

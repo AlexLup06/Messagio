@@ -1,0 +1,46 @@
+---
+- hosts: master
+  become: yes
+  become_user: root
+  become_method: sudo
+  tasks:
+    - name: Copy all Kubernetes manifests to master node
+      copy:
+        src: ../kubernetes/
+        dest: /home/ubuntu/kubernetes/
+        mode: 0755
+
+    - name: Apply ConfigMap and Secrets first
+      shell: |
+        kubectl apply -f /home/ubuntu/kubernetes/config/
+      args:
+        chdir: /home/ubuntu/kubernetes/
+
+    - name: Apply PVCs, Deployments, and Services
+      shell: |
+        kubectl apply -f /home/ubuntu/kubernetes/
+        kubectl apply -f /home/ubuntu/kubernetes/services/
+      args:
+        chdir: /home/ubuntu/kubernetes/
+
+    - name: Wait for Ingress external IP/hostname
+      shell: |
+        kubectl get ingress -n default --output=jsonpath='{.items[0].status.loadBalancer.ingress[0].ip}'
+      register: ingress_ip
+      until: ingress_ip.stdout != ""
+      retries: 20
+      delay: 10
+      ignore_errors: yes
+
+    - name: Wait for Ingress hostname (fallback if IP not assigned)
+      shell: |
+        kubectl get ingress -n default --output=jsonpath='{.items[0].status.loadBalancer.ingress[0].hostname}'
+      register: ingress_hostname
+      when: ingress_ip.stdout == ""
+      ignore_errors: yes
+
+    - debug:
+        msg: >-
+          Ingress endpoint is {{
+            ingress_ip.stdout if ingress_ip.stdout != "" else ingress_hostname.stdout
+          }}

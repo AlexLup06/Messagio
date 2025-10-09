@@ -1,0 +1,12 @@
+[osmgmt]
+localhost ansible_connection=local
+
+[master]
+master-node ansible_host=34.76.83.216 ansible_user=ubuntu ansible_connection=ssh ansible_become=yes
+
+[workers]
+worker1 ansible_host=34.76.2.184 ansible_user=ubuntu ansible_connection=ssh
+
+[targets:children]
+master
+workers
