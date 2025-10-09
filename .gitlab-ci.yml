@@ -1,0 +1,35 @@
+stages:
+  - build
+
+variables:
+  DOCKER_DRIVER: overlay2
+  IMAGE_TAG: "latest"
+
+build_and_push:
+  image: docker:24
+  stage: build
+  services:
+    - docker:24-dind
+  script:
+    # Install gcloud CLI
+    - apk add --no-cache python3 py3-pip curl bash
+    - pip install google-auth
+    - curl -sSL https://sdk.cloud.google.com | bash
+    - source /root/google-cloud-sdk/path.bash.inc
+
+    # Authenticate with service account
+    - echo "$GCP_SERVICE_KEY" > key.json
+    - gcloud auth activate-service-account --key-file=key.json
+    - gcloud auth configure-docker ${GCP_REGION}-docker.pkg.dev -q
+
+    # Build and push each service
+    - for service in services/*; do
+        if [ -d "$service" ]; then
+          name=$(basename "$service");
+          IMAGE_URI="${GCP_REGION}-docker.pkg.dev/${GCP_PROJECT_ID}/${GCP_REPO}/${name}:${IMAGE_TAG}";
+          echo "Building and pushing $IMAGE_URI";
+          docker build -t "$IMAGE_URI" "$service";
+          docker push "$IMAGE_URI";
+        fi;
+      done
+
