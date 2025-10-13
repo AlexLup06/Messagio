@@ -81,3 +81,43 @@
           {% else %}
             Node {{ inventory_hostname }} failed to join or was skipped.
           {% endif %}
+
+
+- name: Label nodes with their roles
+  hosts: master
+  become: yes
+  tasks:
+    - name: Wait until worker nodes are registered
+      shell: |
+        kubectl get nodes | grep worker || exit 1
+      register: node_check
+      retries: 10
+      delay: 10
+      until: node_check.rc == 0
+      changed_when: false
+
+    - name: Label worker1 as database node
+      shell: |
+        kubectl label node worker1 role=database --overwrite
+      register: label_db
+      changed_when: "'labeled' in label_db.stdout or 'configured' in label_db.stdout"
+
+    - name: Label worker2 as app node
+      shell: |
+        kubectl label node worker2 role=app --overwrite
+      register: label_app
+      changed_when: "'labeled' in label_app.stdout or 'configured' in label_app.stdout"
+
+    - name: Label worker2 as ngnix node
+      shell: |
+       kubectl label node worker2 ingress=nginx --overwrite
+      register: label_app
+      changed_when: "'labeled' in label_app.stdout or 'configured' in label_app.stdout"
+
+    - name: Verify node labels
+      shell: kubectl get nodes --show-labels
+      register: node_labels
+      changed_when: false
+
+    - debug:
+        var: node_labels.stdout

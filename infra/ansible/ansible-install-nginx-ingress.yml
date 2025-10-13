@@ -1,5 +1,5 @@
 ---
-- name: Install and configure NGINX Ingress Controller on Kubernetes
+- name: Install and configure NGINX Ingress Controller on Kubernetes (NodePort - Bare Metal)
   hosts: master
   become: yes
   vars:
@@ -12,7 +12,6 @@
       register: kube_status
       failed_when: kube_status.rc != 0
       changed_when: false
-
 
     - name: Apply NGINX Ingress Controller manifest
       shell: |
@@ -28,7 +27,7 @@
         -o jsonpath='{.items[*].status.containerStatuses[*].ready}'
       register: ingress_ready
       until: "'true' in ingress_ready.stdout"
-      retries: 30      # wait up to 5 minutes
+      retries: 30
       delay: 10
       changed_when: false
 
@@ -48,13 +47,30 @@
       register: ingress_patch
       changed_when: "'patched' in ingress_patch.stdout or 'configured' in ingress_patch.stdout"
 
+    - name: Label worker2 node for ingress scheduling
+      shell: |
+        kubectl label node worker2 ingress=nginx --overwrite
+      register: label_result
+      changed_when: "'labeled' in label_result.stdout or 'updated' in label_result.stdout"
+
+    - name: Patch Ingress controller Deployment to run on worker2
+      shell: |
+        kubectl patch deployment ingress-nginx-controller -n {{ ingress_namespace }} \
+          --type='json' \
+          -p='[{"op": "add", "path": "/spec/template/spec/nodeSelector", "value": {"ingress": "nginx"}}]'
+      args:
+        executable: /bin/bash
+      register: patch_controller
+      changed_when: "'patched' in patch_controller.stdout or 'configured' in patch_controller.stdout"
+
     - name: Display ingress-nginx service info
       command: kubectl get svc -n {{ ingress_namespace }}
       register: ingress_svc
       changed_when: false
 
-    - name: Show final status
+    - name: Show final status and access instructions
       debug:
         msg:
-          - "✅ NGINX Ingress Controller deployed successfully!"
+          - "NGINX Ingress Controller deployed successfully on NodePort!"
           - "{{ ingress_svc.stdout }}"
+          - "Controller pinned to: worker2 (label ingress=nginx)"

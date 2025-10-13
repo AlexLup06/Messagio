@@ -21,7 +21,7 @@
 
     - name: Fail if key file is missing
       fail:
-        msg: "❌ Missing key file {{ gce_pd_sa_dir }}/cloud-sa.json. Please run the setup playbook first."
+        msg: "Missing key file {{ gce_pd_sa_dir }}/cloud-sa.json. Please run the setup playbook first."
       when: not sa_key_stat.stat.exists
 
     - name: Activate CSI service account credentials
@@ -45,7 +45,7 @@
 
     - debug:
         msg:
-          - "✅ Active service account: {{ active_account.stdout }}"
+          - "Active service account: {{ active_account.stdout }}"
           - "Using project: {{ project_id }}"
 
 
@@ -66,7 +66,7 @@
     - name: Display deployment output
       debug:
         msg:
-          - "✅ GCE PD CSI Driver deployment completed."
+          - "GCE PD CSI Driver deployment completed."
           - "Project: {{ project_id }}"
           - "Service Account: {{ gce_pd_sa_email }}"
           - "Version: {{ driver_version }}"

@@ -1,0 +1,74 @@
+---
+- name: Setup Artifact Registry pull access on Kubernetes cluster
+  hosts: master
+  become: yes
+  vars:
+    gcp_project: "agisit-2526-website-1117011"
+    gcp_region: "europe-west1"
+    sa_name: "k8s-artifact-reader"
+    sa_display_name: "Kubernetes Artifact Registry Reader"
+    admin_key_local: "/root/infra/credentials/admin-agisit-2526-website-1117011-36d0289a9692.json"   # path on your Ansible control host
+    sa_key_file: "/tmp/artifact-sa-key.json"
+    kube_secret_name: "artifact-registry-key"
+    kube_namespace: "default"
+
+  tasks:
+    - name: Copy admin service account key to master
+      copy:
+        src: "{{ admin_key_local }}"
+        dest: "/tmp/admin-key.json"
+        mode: "0600"
+
+    - name: Authenticate gcloud with admin credentials
+      shell: |
+        gcloud auth activate-service-account --key-file=/tmp/admin-key.json
+      args:
+        executable: /bin/bash
+
+    - name: Create Artifact Registry reader service account
+      shell: |
+        gcloud iam service-accounts create {{ sa_name }} \
+          --display-name="{{ sa_display_name }}" || true
+      args:
+        executable: /bin/bash
+
+    - name: Grant Artifact Registry reader role to service account
+      shell: |
+        gcloud projects add-iam-policy-binding {{ gcp_project }} \
+          --member="serviceAccount:{{ sa_name }}@{{ gcp_project }}.iam.gserviceaccount.com" \
+          --role="roles/artifactregistry.reader" --quiet
+      args:
+        executable: /bin/bash
+
+    - name: Create key for Artifact Registry reader service account
+      shell: |
+        gcloud iam service-accounts keys create {{ sa_key_file }} \
+          --iam-account="{{ sa_name }}@{{ gcp_project }}.iam.gserviceaccount.com"
+      args:
+        executable: /bin/bash
+
+    - name: Delete admin key from master for security
+      file:
+        path: "/tmp/admin-key.json"
+        state: absent
+
+    - name: Create Kubernetes docker-registry secret from SA key
+      shell: |
+        kubectl delete secret {{ kube_secret_name }} -n {{ kube_namespace }} --ignore-not-found
+        kubectl create secret docker-registry {{ kube_secret_name }} \
+          --docker-server={{ gcp_region }}-docker.pkg.dev \
+          --docker-username=_json_key \
+          --docker-password="$(cat {{ sa_key_file }})" \
+          --docker-email=you@example.com \
+          -n {{ kube_namespace }}
+      args:
+        executable: /bin/bash
+
+    - name: Clean up service account key
+      file:
+        path: "{{ sa_key_file }}"
+        state: absent
+
+    - name: Display success message
+      debug:
+        msg: "Artifact Registry pull secret '{{ kube_secret_name }}' created in namespace '{{ kube_namespace }}'. Add 'imagePullSecrets' in your Deployments."

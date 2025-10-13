@@ -7,11 +7,10 @@
   vars:
     project_id: "agisit-2526-website-1117011"
     admin_sa_email: "thisisadmin@agisit-2526-website-1117011.iam.gserviceaccount.com"
-    local_admin_keyfile: "/root/infra/ansible/agisit-2526-website-1117011-9c83fd12e588.json"
+    local_admin_keyfile: "/root/infra/credentials/admin-agisit-2526-website-1117011-36d0289a9692.json"
     remote_admin_keyfile: "/root/admin-sa-key.json"
     gce_pd_sa_name: "my-gce-pd-csi-sa"
     gce_pd_sa_dir: "/root/gce-pd-sa-creds"
-    repo_dir: "/root/go/src/sigs.k8s.io/gcp-compute-persistent-disk-csi-driver"
 
   tasks:
     - name: Ensure credentials directory exists on master
@@ -48,7 +47,7 @@
 
     - debug:
         msg:
-          - "✅ Active account on master: {{ auth_list.stdout }}"
+          - "Active account on master: {{ auth_list.stdout }}"
           - "Using project: {{ project_id }}"
 
 
@@ -80,3 +79,19 @@
     - name: Show setup output
       debug:
         var: setup_result.stdout_lines
+
+
+    - name: Delete admin service account key file from master
+      file:
+        path: "{{ remote_admin_keyfile }}"
+        state: absent
+      when: remote_admin_keyfile is defined
+      tags: cleanup
+
+    - name: Confirm key file deletion
+      shell: test ! -f {{ remote_admin_keyfile }} && echo "Admin key file deleted."
+      register: key_delete_check
+      changed_when: false
+
+    - debug:
+        msg: "{{ key_delete_check.stdout }}"

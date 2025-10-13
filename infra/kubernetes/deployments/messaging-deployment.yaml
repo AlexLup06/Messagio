@@ -1,22 +1,26 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: auth
+  name: messaging
   labels:
-    app: auth
+    app: messaging
 spec:
   replicas: 1
   selector:
     matchLabels:
-      app: auth
+      app: messaging
   template:
     metadata:
       labels:
-        app: auth
+        app: messaging
     spec:
+      nodeSelector:
+        role: app
+      imagePullSecrets:
+        - name: artifact-registry-key 
       containers:
-        - name: auth
-          image: gcr.io/YOUR_PROJECT_ID/auth:latest
+        - name: messaging
+          image: europe-west1-docker.pkg.dev/agisit-2526-website-1117011/microservices/messaging:latest
           ports:
             - containerPort: 8080
           envFrom:

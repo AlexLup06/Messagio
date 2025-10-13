@@ -1,0 +1,6 @@
+
+PLAY [Create GCE PD 'standard' StorageClass] ***********************************
+skipping: no hosts matched
+
+PLAY RECAP *********************************************************************
+

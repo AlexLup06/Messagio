@@ -4,6 +4,7 @@ WORKDIR /app
 
 COPY . .
 
+WORKDIR /app/frontend
 RUN go mod download && \
     go install github.com/a-h/templ/cmd/templ@v0.3.943 && \
     templ generate && \
@@ -13,7 +14,7 @@ FROM alpine:latest
 
 WORKDIR /root/
 
-COPY --from=builder /app/bin/main .
-COPY --from=builder /app/frontend/public ./public
+COPY --from=builder /app/frontend/bin/main .
+COPY --from=builder /app/frontend/frontend/public ./public
 
 CMD ["./main"]

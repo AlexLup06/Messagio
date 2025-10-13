@@ -1,0 +1,6 @@
+
+PLAY [Activate CSI service account and deploy GCE PD CSI Driver] ***************
+skipping: no hosts matched
+
+PLAY RECAP *********************************************************************
+

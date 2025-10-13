@@ -13,6 +13,8 @@ spec:
       labels:
         app: postgres-auth
     spec:
+      nodeSelector:
+        role: database
       containers:
         - name: postgres
           image: postgres:16.2
@@ -24,9 +26,28 @@ spec:
                 name: app-config
             - secretRef:
                 name: app-secrets
+          env:
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: app-secrets
+                  key: POSTGRESQL_AUTH_PASSWORD  # Reference the password in app-secrets
+            - name: POSTGRES_USER
+              value: "admin"  # Set the admin user for the auth database
+            - name: POSTGRES_DB
+              valueFrom:
+                configMapKeyRef:
+                  name: app-config
+                  key: POSTGRESQL_AUTH_DATABASE  # Reference the database name in app-config
+            - name: POSTGRES_HOST
+              valueFrom:
+                configMapKeyRef:
+                  name: app-config
+                  key: POSTGRESQL_AUTH_HOST  # Reference the host in app-config
           volumeMounts:
             - name: postgres-data
               mountPath: /var/lib/postgresql/data
+              subPath: postgres-data-directory
   volumeClaimTemplates:
     - metadata:
         name: postgres-data
@@ -35,5 +56,4 @@ spec:
         resources:
           requests:
             storage: 2Gi
-        # Optional: uncomment for SSD-backed persistent disks
         storageClassName: standard

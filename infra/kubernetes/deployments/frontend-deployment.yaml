@@ -1,22 +1,26 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: messaging
+  name: frontend
   labels:
-    app: messaging
+    app: frontend
 spec:
   replicas: 1
   selector:
     matchLabels:
-      app: messaging
+      app: frontend
   template:
     metadata:
       labels:
-        app: messaging
+        app: frontend
     spec:
+      nodeSelector:
+        role: app
+      imagePullSecrets:
+        - name: artifact-registry-key 
       containers:
-        - name: messaging
-          image: gcr.io/YOUR_PROJECT_ID/messaging:latest
+        - name: frontend
+          image: europe-west1-docker.pkg.dev/agisit-2526-website-1117011/microservices/frontend:latest
           ports:
             - containerPort: 8080
           envFrom:

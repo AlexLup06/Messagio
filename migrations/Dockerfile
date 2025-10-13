@@ -1,11 +1,11 @@
 ARG ALPINE_VERSION=3.19
-ARG GO_VERSION=1.22.2
+ARG GO_VERSION=1.24
 
-FROM golang:${GO_VERSION}-alpine${ALPINE_VERSION} as base
+FROM golang:${GO_VERSION}-alpine as base
 
 RUN apk update && apk add --no-cache postgresql git gcc libc-dev
 ENV CGO_ENABLED=0
-RUN go install github.com/rubenv/sql-migrate/...@latest
+RUN go install github.com/rubenv/sql-migrate/...@v1.8.0
 
 WORKDIR /migrations
 

@@ -1,0 +1,9 @@
+
+PLAY [workers] *****************************************************************
+skipping: no hosts matched
+
+PLAY [🏷️ Label nodes with their roles] ******************************************
+skipping: no hosts matched
+
+PLAY RECAP *********************************************************************
+

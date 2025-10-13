@@ -1,0 +1,39 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: backend-migrations
+spec:
+  backoffLimit: 3
+  template:
+    spec:
+      restartPolicy: OnFailure
+
+      imagePullSecrets:
+        - name: artifact-registry-key 
+      nodeSelector:
+        role: database
+
+      # Wait for both Postgres pods to be ready
+      initContainers:
+        - name: wait-for-postgres
+          image: busybox:1.36
+          command:
+            - sh
+            - -c
+            - |
+              echo "Waiting for postgres-auth and postgres-messaging..."
+              until nc -z postgres-auth 5432 && nc -z postgres-messaging 5432; do
+                echo "Still waiting..."
+                sleep 3
+              done
+              echo "Both databases are ready!"
+
+      containers:
+        - name: migrations
+          image: europe-west1-docker.pkg.dev/agisit-2526-website-1117011/microservices/migrations:latest
+          imagePullPolicy: IfNotPresent
+          envFrom:
+            - configMapRef:
+                name: app-config
+            - secretRef:
+                name: app-secrets

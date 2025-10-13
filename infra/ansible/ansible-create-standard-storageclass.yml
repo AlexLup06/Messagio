@@ -7,7 +7,7 @@
   tasks:
     - name: Ensure kubectl is available
       ansible.builtin.shell: |
-        which kubectl || { echo "❌ kubectl not found"; exit 1; }
+        which kubectl || { echo "kubectl not found"; exit 1; }
       args:
         executable: /bin/bash
 
@@ -36,5 +36,5 @@
     - name: Display StorageClass list
       ansible.builtin.debug:
         msg:
-          - "✅ Successfully created 'standard' StorageClass for GCE Persistent Disk."
+          - "Successfully created 'standard' StorageClass for GCE Persistent Disk."
           - "{{ sc_list.stdout }}"

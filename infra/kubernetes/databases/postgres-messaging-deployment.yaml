@@ -13,6 +13,8 @@ spec:
       labels:
         app: postgres-messaging
     spec:
+      nodeSelector:
+        role: database
       containers:
         - name: postgres
           image: postgres:16.2
@@ -22,10 +24,29 @@ spec:
             - configMapRef:
                 name: app-config
             - secretRef:
-                name: app-secrets
+                name: app-secrets          
+          env:
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: app-secrets
+                  key: POSTGRESQL_MESSAGING_PASSWORD
+            - name: POSTGRES_USER
+              value: "admin"
+            - name: POSTGRES_DB
+              valueFrom:
+                configMapKeyRef:
+                  name: app-config
+                  key: POSTGRESQL_MESSAGING_DATABASE
+            - name: POSTGRES_HOST
+              valueFrom:
+                configMapKeyRef:
+                  name: app-config
+                  key: POSTGRESQL_MESSAGING_HOST
           volumeMounts:
             - name: postgres-data
               mountPath: /var/lib/postgresql/data
+              subPath: postgres-data-directory
   volumeClaimTemplates:
     - metadata:
         name: postgres-data

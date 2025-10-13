@@ -1,0 +1,6 @@
+
+PLAY [Setup Artifact Registry pull access on Kubernetes cluster] ***************
+skipping: no hosts matched
+
+PLAY RECAP *********************************************************************
+

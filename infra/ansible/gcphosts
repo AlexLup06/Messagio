@@ -2,10 +2,11 @@
 localhost ansible_connection=local
 
 [master]
-master-node ansible_host=34.76.83.216 ansible_user=ubuntu ansible_connection=ssh ansible_become=yes
+master-node ansible_host=34.34.166.137 ansible_user=ubuntu ansible_connection=ssh ansible_become=yes
 
 [workers]
-worker1 ansible_host=34.76.2.184 ansible_user=ubuntu ansible_connection=ssh
+worker1 ansible_host=34.52.148.11 ansible_user=ubuntu ansible_connection=ssh
+worker2 ansible_host=34.78.91.87 ansible_user=ubuntu ansible_connection=ssh
 
 [targets:children]
 master

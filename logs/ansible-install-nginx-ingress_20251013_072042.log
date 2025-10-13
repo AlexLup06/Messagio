@@ -1,0 +1,6 @@
+
+PLAY [Install and configure NGINX Ingress Controller on Kubernetes (NodePort - Bare Metal)] ***
+skipping: no hosts matched
+
+PLAY RECAP *********************************************************************
+

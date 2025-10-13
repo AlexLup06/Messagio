@@ -11,3 +11,38 @@
 2025-10-09 17:02:16,305 INFO reaped unknown pid 10705 (exit status 255)
 2025-10-09 19:18:22,865 INFO reaped unknown pid 11613 (exit status 255)
 2025-10-09 20:03:52,651 INFO reaped unknown pid 11720 (exit status 255)
+2025-10-09 21:53:52,893 WARN received SIGTERM indicating exit request
+2025-10-09 21:53:52,895 INFO waiting for sleep, sshd to die
+2025-10-09 21:53:52,898 INFO stopped: sshd (exit status 0)
+2025-10-09 21:53:52,899 WARN stopped: sleep (terminated by SIGTERM)
+2025-10-09 21:56:33,827 CRIT Supervisor is running as root.  Privileges were not dropped because no user is specified in the config file.  If you intend to run as root, you can set user=root in the config file to avoid this message.
+2025-10-09 21:56:33,829 INFO supervisord started with pid 1
+2025-10-09 21:56:34,840 INFO spawned: 'sleep' with pid 7
+2025-10-09 21:56:34,844 INFO spawned: 'sshd' with pid 8
+2025-10-09 21:56:35,853 INFO success: sleep entered RUNNING state, process has stayed up for > than 1 seconds (startsecs)
+2025-10-09 21:56:35,855 INFO success: sshd entered RUNNING state, process has stayed up for > than 1 seconds (startsecs)
+2025-10-10 08:00:09,567 WARN received SIGTERM indicating exit request
+2025-10-10 08:00:09,571 INFO waiting for sleep, sshd to die
+2025-10-10 08:00:09,575 INFO stopped: sshd (exit status 0)
+2025-10-10 08:00:09,576 WARN stopped: sleep (terminated by SIGTERM)
+2025-10-10 08:03:32,292 CRIT Supervisor is running as root.  Privileges were not dropped because no user is specified in the config file.  If you intend to run as root, you can set user=root in the config file to avoid this message.
+2025-10-10 08:03:32,295 INFO supervisord started with pid 1
+2025-10-10 08:03:33,306 INFO spawned: 'sleep' with pid 7
+2025-10-10 08:03:33,311 INFO spawned: 'sshd' with pid 8
+2025-10-10 08:03:34,314 INFO success: sleep entered RUNNING state, process has stayed up for > than 1 seconds (startsecs)
+2025-10-10 08:03:34,315 INFO success: sshd entered RUNNING state, process has stayed up for > than 1 seconds (startsecs)
+2025-10-10 10:14:26,858 INFO reaped unknown pid 34 (terminated by SIGINT)
+2025-10-11 08:04:24,857 INFO reaped unknown pid 1169 (exit status 255)
+2025-10-11 14:27:08,039 INFO reaped unknown pid 1954 (exit status 255)
+2025-10-11 14:33:31,132 INFO reaped unknown pid 2027 (exit status 255)
+2025-10-11 16:38:59,901 WARN received SIGTERM indicating exit request
+2025-10-11 16:38:59,903 INFO waiting for sleep, sshd to die
+2025-10-11 16:38:59,906 INFO stopped: sshd (exit status 0)
+2025-10-11 16:38:59,907 WARN stopped: sleep (terminated by SIGTERM)
+2025-10-12 18:16:09,269 CRIT Supervisor is running as root.  Privileges were not dropped because no user is specified in the config file.  If you intend to run as root, you can set user=root in the config file to avoid this message.
+2025-10-12 18:16:09,271 INFO supervisord started with pid 1
+2025-10-12 18:16:10,274 INFO spawned: 'sleep' with pid 6
+2025-10-12 18:16:10,276 INFO spawned: 'sshd' with pid 7
+2025-10-12 18:16:11,279 INFO success: sleep entered RUNNING state, process has stayed up for > than 1 seconds (startsecs)
+2025-10-12 18:16:11,285 INFO success: sshd entered RUNNING state, process has stayed up for > than 1 seconds (startsecs)
+2025-10-13 06:58:54,635 INFO reaped unknown pid 1591 (exit status 255)

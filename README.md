@@ -1,6 +1,19 @@
 # agisit25-g47
 
 
+1. ansible-gcp-configure-nodes.yml
+2. ansible-k8s-install
+3. ansible-create-cluster.yml
+4. ansible-workers-join.yml
+5. ansible-install-nginx-ingress.yml
+6. ansible-setup-gcepd.yml
+7. ansible-install-gce-csi-driver.yml
+8. ansible-create-standard-storageclass.yml
+9. ansible-setup-artifact-pull-access.yml
+10. ansible-start-depolyment.yml
+11. ansible-delete-deployment.yml
+
+
 
 ## Getting started
 

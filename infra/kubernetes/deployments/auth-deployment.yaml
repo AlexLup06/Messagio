@@ -1,22 +1,26 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: gateway
+  name: auth
   labels:
-    app: gateway
+    app: auth
 spec:
   replicas: 1
   selector:
     matchLabels:
-      app: gateway
+      app: auth
   template:
     metadata:
       labels:
-        app: gateway
+        app: auth
     spec:
+      nodeSelector:
+        role: app
+      imagePullSecrets:
+        - name: artifact-registry-key 
       containers:
-        - name: gateway
-          image: gcr.io/YOUR_PROJECT_ID/gateway:latest
+        - name: auth
+          image: europe-west1-docker.pkg.dev/agisit-2526-website-1117011/microservices/auth:latest
           ports:
             - containerPort: 8080
           envFrom:

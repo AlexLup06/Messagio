@@ -1,0 +1,108 @@
+services:
+  postgres-auth:
+    image: postgres:16.2
+    restart: always
+    environment:
+      POSTGRES_DB: ${POSTGRESQL_AUTH_DATABASE}
+      POSTGRES_USER: ${POSTGRESQL_AUTH_USERNAME}
+      POSTGRES_PASSWORD: ${POSTGRESQL_AUTH_PASSWORD}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready --dbname=${POSTGRESQL_AUTH_DATABASE} --username=${POSTGRESQL_AUTH_USERNAME} || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    volumes:
+      - postgres-auth-data:/var/lib/postgresql/data
+
+  postgres-messaging:
+    image: postgres:16.2
+    restart: always
+    environment:
+      POSTGRES_DB: ${POSTGRESQL_MESSAGING_DATABASE}
+      POSTGRES_USER: ${POSTGRESQL_MESSAGING_USERNAME}
+      POSTGRES_PASSWORD: ${POSTGRESQL_MESSAGING_PASSWORD}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready --dbname=${POSTGRESQL_MESSAGING_DATABASE} --username=${POSTGRESQL_MESSAGING_USERNAME} || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    volumes:
+      - postgres-messaging-data:/var/lib/postgresql/data
+
+  backend-migrations:
+    build:
+      context: ./migrations
+      dockerfile: Dockerfile
+    env_file:
+      - .env
+    depends_on:
+      postgres-messaging:
+        condition: service_healthy
+      postgres-auth:
+        condition: service_healthy
+    restart: on-failure:3
+    volumes:
+      - ./migrations:/migrations
+
+  auth:
+    build:
+      context: ./services
+      dockerfile: auth/Dockerfile.prod
+    env_file:
+      - .env
+    environment:
+      - DEV_MODE=false
+    depends_on:
+      postgres-auth:
+        condition: service_healthy
+      backend-migrations:
+        condition: service_completed_successfully
+
+  messaging:
+    build:
+      context: ./services
+      dockerfile: messaging/Dockerfile.prod
+    env_file:
+      - .env
+    environment:
+      - DEV_MODE=false
+    depends_on:
+      postgres-messaging:
+        condition: service_healthy
+      backend-migrations:
+        condition: service_completed_successfully
+
+  frontend:
+    build:
+      context: ./services
+      dockerfile: frontend/Dockerfile.prod
+    env_file:
+      - .env
+    environment:
+      - DEV_MODE=false
+    depends_on:
+      messaging:
+        condition: service_started
+      auth:
+        condition: service_started
+
+  gateway:
+    build:
+      context: ./services
+      dockerfile: gateway/Dockerfile.prod
+    ports:
+      - "3000:8080"
+    env_file:
+      - .env
+    environment:
+      - DEV_MODE=false
+    depends_on:
+      - frontend
+      - auth
+      - messaging
+
+volumes:
+  postgres-auth-data:
+    name: postgres-auth-data
+  postgres-messaging-data:
+    name: postgres-messaging-data

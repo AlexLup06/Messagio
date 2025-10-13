@@ -1,19 +1,31 @@
 #!/bin/bash
 set -e
 
-# === CONFIGURATION ===
 PROJECT_ID="agisit-2526-website-1117011"
-REGION="us-west1"  # e.g., us-central1, europe-west1
-REPO="microservices"        # For Artifact Registry (change if using GCR)
-USE_ARTIFACT_REGISTRY=true  # set to false if using old gcr.io
+REGION="europe-west1"
+REPO="microservices"
+USE_ARTIFACT_REGISTRY=true
+PLATFORM="linux/amd64"
 
-# === BUILD AND PUSH LOOP ===
 SERVICES_DIR="./services"
+
+
+KEY_FILE="./infra/credentials/admin-agisit-2526-website-1117011-36d0289a9692.json"
+if [ -f "$KEY_FILE" ]; then
+  echo "Authenticating with Google Cloud..."
+  gcloud auth activate-service-account --key-file="$KEY_FILE"
+  gcloud auth configure-docker "$REGION-docker.pkg.dev" --quiet
+else
+  echo "Warning: No credentials found at $KEY_FILE"
+  exit 1
+fi
+
+docker buildx inspect default >/dev/null 2>&1 || docker buildx create --use
 
 for service_path in "$SERVICES_DIR"/*; do
   if [ -d "$service_path" ]; then
     service_name=$(basename "$service_path")
-    echo "🚧 Building service: $service_name"
+    echo "Building service: $service_name"
 
     if [ "$USE_ARTIFACT_REGISTRY" = true ]; then
       IMAGE_URI="$REGION-docker.pkg.dev/$PROJECT_ID/$REPO/$service_name:latest"
@@ -21,16 +33,23 @@ for service_path in "$SERVICES_DIR"/*; do
       IMAGE_URI="gcr.io/$PROJECT_ID/$service_name:latest"
     fi
 
-    echo "🔨 Building image: $IMAGE_URI"
-    docker build -t "$IMAGE_URI" "$service_path"
+    echo "Building image for platform $PLATFORM: $IMAGE_URI"
+    docker buildx build \
+      --platform "$PLATFORM" \
+      -t "$IMAGE_URI" \
+      -f "$service_path/Dockerfile.prod" \
+      --push services/
 
-    echo "⬆️  Pushing image: $IMAGE_URI"
-    docker push "$IMAGE_URI"
-
-    echo "✅ Done with $service_name"
+    echo "Done with $service_name"
     echo "---------------------------"
   fi
 done
 
-echo "🎉 All services built and pushed successfully!"
+IMAGE_URI="$REGION-docker.pkg.dev/$PROJECT_ID/$REPO/migrations:latest"
+docker buildx build \
+  --platform "$PLATFORM" \
+  -t "$IMAGE_URI" \
+  -f "$migrations/Dockerfile" \
+  --push services/
 
+echo "All services built and pushed successfully for platform $PLATFORM!"

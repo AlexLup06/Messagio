@@ -1,34 +1,28 @@
-REPO?=messaging-app
-TAG?=latest
+all: npm-install webpack tailwind compress-static-files 
 
-DOCKER_COMPOSE_DEV = docker compose -f docker-compose.dev.yaml
+npm-install:
+	@echo "Installing npm packages..."
+	@cd services/frontend/frontend && npm install
+	@echo "npm packages installed!"
 
-build:
-	@echo "Building images..."
-	docker build -t $(REPO)/auth:$(TAG) services/auth
-	docker build -t $(REPO)/messaging:$(TAG) services/messaging
-	docker build -t $(REPO)/migrations:$(TAG) migrations
+webpack:
+	@echo "Running Webpack..."
+	@cd services/frontend/frontend && npm run prod:webpack
+	@echo "Webpack finished!"
+	
+tailwind:
+	@echo "Compiling Tailwind CSS..."
+	@cd services/frontend/frontend && npx @tailwindcss/cli -i ./src/css/style.css -o ./src/css/tailwind.css 
+	@echo "Tailwind CSS compiled!"
 
-push:
-	@echo "Pushing images..."
-	docker push $(REPO)/auth:$(TAG)
-	docker push $(REPO)/messaging:$(TAG)
-	docker push $(REPO)/migrations:$(TAG)
+compress-static-files:
+	@echo "Compressing static files..."
+	@gzip -k -f services/frontend/frontend/src/css/tailwind.css -c > services/frontend/frontend/public/tailwind.css.gz
+	@gzip -k -f services/frontend/frontend/src/js/bundle.js -c > services/frontend/frontend/public/bundle.js.gz
+	@gzip -k -f services/frontend/frontend/src/js/htmx.min.js -c > services/frontend/frontend/public/htmx.min.js.gz
+	@gzip -k -f services/frontend/frontend/src/js/alpine.min.js -c > services/frontend/frontend/public/alpine.min.js.gz
+	@echo "Static files compressed!"
 
-load-minikube:
-	@echo "Loading images into minikube..."
-	minikube image load $(REPO)/auth:$(TAG)
-	minikube image load $(REPO)/messaging:$(TAG)
-	minikube image load $(REPO)/migrations:$(TAG)
-
-deploy-dev:
-	kubectl apply -k k8s/overlays/dev
-
-deploy-prod:
-	kubectl apply -k k8s/overlays/prod
-
-logs:
-	kubectl -n messaging-demo logs -l app=messaging -f
 
 connect-db:
 	$(DOCKER_COMPOSE_DEV) exec -it postgres psql -U admin -d backend

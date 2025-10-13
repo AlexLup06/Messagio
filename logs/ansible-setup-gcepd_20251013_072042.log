@@ -1,0 +1,6 @@
+
+PLAY [Run GCE PD CSI Driver setup on master using admin credentials] ***********
+skipping: no hosts matched
+
+PLAY RECAP *********************************************************************
+

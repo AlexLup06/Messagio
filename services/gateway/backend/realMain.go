@@ -57,6 +57,9 @@ func RealMain() error {
 	// --- Frontend ---
 	// Root path (no auth)
 	router.GET("/", gin.WrapH(frontendProxy))
+	router.GET("/favicon.ico", func(c *gin.Context) {
+		c.Status(http.StatusNotFound)
+	})
 	router.GET("/auth/*path", gin.WrapH(frontendProxy))
 	router.GET("/static/*path", gin.WrapH(frontendProxy))
 

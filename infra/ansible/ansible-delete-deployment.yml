@@ -1,10 +1,44 @@
 ---
 - hosts: master
   become: yes
+  become_user: root
   become_method: sudo
+
+  vars:
+    k8s_base_path: "/home/ubuntu/kubernetes"
+
   tasks:
-    - name: Delete all Kubernetes manifests
+    - name: Delete Kubernetes manifests in reverse dependency order
       shell: |
-        kubectl delete -f /home/ubuntu/kubernetes/services/ --ignore-not-found
-        kubectl delete -f /home/ubuntu/kubernetes/ --ignore-not-found
-        kubectl delete -f /home/ubuntu/kubernetes/config/ --ignore-not-found
+        echo "Deleting Services..."
+        kubectl delete -f {{ k8s_base_path }}/services/ --ignore-not-found
+
+        echo "Deleting Deployments..."
+        kubectl delete -f {{ k8s_base_path }}/deployments/ --ignore-not-found
+
+        echo "Deleting Jobs..."
+        kubectl delete -f {{ k8s_base_path }}/jobs/ --ignore-not-found
+
+        echo "Deleting Databases (StatefulSets & PVCs)..."
+        kubectl delete -f {{ k8s_base_path }}/databases/ --ignore-not-found
+
+        echo "Deleting ConfigMaps, Secrets, and Ingress..."
+        kubectl delete -f {{ k8s_base_path }}/config/ --ignore-not-found
+
+        echo "All Kubernetes resources deleted."
+      args:
+        executable: /bin/bash
+
+
+    - name: Verify cleanup
+      shell: |
+        echo "Pods:"
+        kubectl get pods
+        echo ""
+        echo "Services:"
+        kubectl get svc
+      register: verify_output
+      changed_when: false
+
+    - debug:
+        msg: "{{ verify_output.stdout_lines }}"

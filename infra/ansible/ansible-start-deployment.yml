@@ -3,44 +3,58 @@
   become: yes
   become_user: root
   become_method: sudo
+
   tasks:
     - name: Copy all Kubernetes manifests to master node
       copy:
         src: ../kubernetes/
         dest: /home/ubuntu/kubernetes/
         mode: 0755
+        force: yes
 
-    - name: Apply ConfigMap and Secrets first
+    - name: Delete ingress-nginx admission webhook if it exists
+      shell: |
+        kubectl delete validatingwebhookconfiguration ingress-nginx-admission --ignore-not-found
+      args:
+        chdir: /home/ubuntu/kubernetes/
+      register: delete_webhook
+      changed_when: "'deleted' in delete_webhook.stdout"
+
+    - name: Apply ConfigMaps, Secrets, and Ingress
       shell: |
         kubectl apply -f /home/ubuntu/kubernetes/config/
       args:
         chdir: /home/ubuntu/kubernetes/
 
-    - name: Apply PVCs, Deployments, and Services
+    - name: Deploy Postgres databases
       shell: |
-        kubectl apply -f /home/ubuntu/kubernetes/
-        kubectl apply -f /home/ubuntu/kubernetes/services/
+        kubectl apply -f /home/ubuntu/kubernetes/databases/
       args:
         chdir: /home/ubuntu/kubernetes/
 
-    - name: Wait for Ingress external IP/hostname
+    - name: Wait for postgres-auth pod to be ready
       shell: |
-        kubectl get ingress -n default --output=jsonpath='{.items[0].status.loadBalancer.ingress[0].ip}'
-      register: ingress_ip
-      until: ingress_ip.stdout != ""
-      retries: 20
-      delay: 10
-      ignore_errors: yes
+        kubectl wait --for=condition=ready pod -l app=postgres-auth --timeout=180s
+      args:
+        chdir: /home/ubuntu/kubernetes/
 
-    - name: Wait for Ingress hostname (fallback if IP not assigned)
+    - name: Wait for postgres-messaging pod to be ready
       shell: |
-        kubectl get ingress -n default --output=jsonpath='{.items[0].status.loadBalancer.ingress[0].hostname}'
-      register: ingress_hostname
-      when: ingress_ip.stdout == ""
-      ignore_errors: yes
+        kubectl wait --for=condition=ready pod -l app=postgres-messaging --timeout=180s
+      args:
+        chdir: /home/ubuntu/kubernetes/
 
-    - debug:
-        msg: >-
-          Ingress endpoint is {{
-            ingress_ip.stdout if ingress_ip.stdout != "" else ingress_hostname.stdout
-          }}
+    - name: Run backend migrations Job
+      shell: |
+        kubectl delete job backend-migrations --ignore-not-found
+        kubectl apply -f /home/ubuntu/kubernetes/jobs/backend-migrations.yaml
+        kubectl wait --for=condition=complete job/backend-migrations --timeout=300s
+      args:
+        chdir: /home/ubuntu/kubernetes/
+
+    - name: Apply Deployments and Services
+      shell: |
+        kubectl apply -f /home/ubuntu/kubernetes/deployments/
+        kubectl apply -f /home/ubuntu/kubernetes/services/
+      args:
+        chdir: /home/ubuntu/kubernetes/

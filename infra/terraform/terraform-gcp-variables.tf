@@ -13,6 +13,10 @@ variable "GCP_PROJECT_ID" {
 # check the cost at: https://cloud.google.com/compute/pricing#machinetype
 # Minimum required is N1 type = "n1-standard-1, 1 vCPU, 3.75 GB RAM"
 variable "GCP_MACHINE_TYPE" {
+    default = "n1-standard-2"
+}
+
+variable "GCP_MACHINE_TYPE_MASTER" {
     default = "n1-standard-1"
 }
 

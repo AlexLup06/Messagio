@@ -4,6 +4,7 @@ WORKDIR /app
 
 COPY . .
 
+WORKDIR /app/auth
 RUN go mod download && \
     go install github.com/a-h/templ/cmd/templ@v0.3.943 && \
     templ generate && \
@@ -11,9 +12,10 @@ RUN go mod download && \
 
 FROM alpine:latest
 
+RUN apk add --no-cache tzdata
+
 WORKDIR /root/
 
-COPY --from=builder /app/bin/main .
-COPY --from=builder /app/frontend/public ./public
+COPY --from=builder /app/auth/bin/main .
 
 CMD ["./main"]

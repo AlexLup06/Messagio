@@ -1,2 +1,3 @@
 kubernetes/config/app-secrets.yaml
 *.env
+credentials/*
