@@ -17,12 +17,13 @@ spec:
       nodeSelector:
         role: app
       imagePullSecrets:
-        - name: artifact-registry-key 
+        - name: artifact-registry-key
       containers:
         - name: auth
           image: europe-west1-docker.pkg.dev/agisit-2526-website-1117011/microservices/auth:latest
           ports:
             - containerPort: 8080
+            - containerPort: 9090
           envFrom:
             - configMapRef:
                 name: app-config

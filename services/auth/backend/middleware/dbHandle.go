@@ -3,7 +3,7 @@ package middleware
 import (
 	"net/http"
 
-	"messaging-app/auth/backend/repository"
+	"messaging-app/services/auth/backend/repository"
 
 	"github.com/gin-gonic/gin"
 )

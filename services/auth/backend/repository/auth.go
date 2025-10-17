@@ -3,7 +3,7 @@ package repository
 import (
 	"context"
 
-	"messaging-app/auth/backend/domain"
+	"messaging-app/services/auth/backend/domain"
 )
 
 type AuthStorage interface {

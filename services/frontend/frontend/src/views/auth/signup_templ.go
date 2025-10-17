@@ -9,8 +9,8 @@ import "github.com/a-h/templ"
 import templruntime "github.com/a-h/templ/runtime"
 
 import (
-	"messaging-app/frontend/frontend/src/views/components/icons"
-	"messaging-app/frontend/frontend/src/views/components/layout"
+	"messaging-app/services/frontend/frontend/src/views/components/icons"
+	"messaging-app/services/frontend/frontend/src/views/components/layout"
 )
 
 func Signup() templ.Component {
@@ -62,15 +62,7 @@ func Signup() templ.Component {
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, " <div x-data=\"{open:false}\"><button x-show=\"!open\" @click=\"open=true\" class=\"w-full bg-blue-600 text-white h-12 px-4 rounded-xl cursor-pointer\"><div class=\"flex w-full justify-center gap-3 items-center\"><div class=\"h-6 w-6\">")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				templ_7745c5c3_Err = icons.Email().Render(ctx, templ_7745c5c3_Buffer)
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, "</div>Sign up with Email</div></button>")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, " ")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -78,15 +70,7 @@ func Signup() templ.Component {
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "</div><div class=\"relative flex justify-center my-5\"><p class=\"bg-white text-sm px-4\">Or, Signup with</p><div class=\"absolute w-full top-1/2 -translate-y-1/2 left 0 h-0.5 bg-grey-200 -z-10\"></div></div><div class=\"flex flex-col gap-1 mb-6\">")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				templ_7745c5c3_Err = GoogleSignin("Sign up").Render(ctx, templ_7745c5c3_Buffer)
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "</div><div class=\"text-center mt-6\"><p>Already have an account ? &nbsp; <a hx-get=\"/auth/login\" hx-target=\"body\" hx-push-url=\"true\" class=\"cursor-pointer underline text-blue-800\">Login here</a></p></div>")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, " <div class=\"text-center mt-6\"><p>Already have an account ? &nbsp; <a hx-get=\"/auth/login\" hx-target=\"body\" hx-push-url=\"true\" class=\"cursor-pointer underline text-blue-800\">Login here</a></p></div>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -127,7 +111,7 @@ func SignupForm() templ.Component {
 			templ_7745c5c3_Var4 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, "<form x-cloak x-show=\"open\" autocomplete=\"on\" hx-post=\"/api/auth/public/signup\" hx-target=\"this\" hx-swap=\"outerHTML\"><label for=\"email\" class=\"pb-4 text-grey-800\"><div class=\"pb-2\">Email <span class=\"text-red-600\">*</span></div></label> ")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "<form autocomplete=\"on\" hx-post=\"/api/auth/public/signup\" hx-target=\"this\" hx-swap=\"outerHTML\"><label for=\"username\" class=\"pb-4 text-grey-800\"><div class=\"pb-2\">Username <span class=\"text-red-600\">*</span></div></label> <input type=\"username\" id=\"username\" name=\"username\" placeholder=\"Enter a username\" required class=\"border-2 border-grey-100 w-full rounded-xl px-4 py-3 text-sm mb-4\"> <label for=\"email\" class=\"pb-4 text-grey-800\"><div class=\"pb-2\">Email <span class=\"text-red-600\">*</span></div></label> ")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -138,7 +122,7 @@ func SignupForm() templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, "<input type=\"email\" id=\"email\" name=\"email\" autocomplete=\"username\" placeholder=\"Enter your email address\" required class=\"")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "<input type=\"email\" id=\"email\" name=\"email\" autocomplete=\"username\" placeholder=\"Enter your email address\" required class=\"")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -151,53 +135,53 @@ func SignupForm() templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 7, "\"")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, "\"")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		if ctx.Value("isWrongEmail") == "true" {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, " value=\"")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, " value=\"")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var7 string
 			templ_7745c5c3_Var7, templ_7745c5c3_Err = templ.JoinStringErrs(ctx.Value("email").(string))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `frontend/src/views/auth/signup.templ`, Line: 75, Col: 39}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `frontend/src/views/auth/signup.templ`, Line: 63, Col: 39}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var7))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 9, "\"")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 7, "\"")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 10, "> <label for=\"new-password\" class=\"text-grey-800\"><div class=\"pb-2\">Password <span class=\"text-red-600\">*</span></div></label> <input type=\"password\" id=\"new-password\" name=\"password\" autocomplete=\"new-password\" placeholder=\"Enter your password\" required class=\"w-full pl-4 pr-12 py-3 text-sm border-2 border-grey-100 rounded-xl mb-2\"")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, "> <label for=\"new-password\" class=\"text-grey-800\"><div class=\"pb-2\">Password <span class=\"text-red-600\">*</span></div></label> <input type=\"password\" id=\"new-password\" name=\"password\" autocomplete=\"new-password\" placeholder=\"Enter your password\" required class=\"w-full pl-4 pr-12 py-3 text-sm border-2 border-grey-100 rounded-xl mb-2\"")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		if ctx.Value("isWrongEmail") == "true" {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 11, " value=\"")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 9, " value=\"")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var8 string
 			templ_7745c5c3_Var8, templ_7745c5c3_Err = templ.JoinStringErrs(ctx.Value("password").(string))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `frontend/src/views/auth/signup.templ`, Line: 90, Col: 42}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `frontend/src/views/auth/signup.templ`, Line: 78, Col: 42}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var8))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 12, "\"")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 10, "\"")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 13, "> <input type=\"password\" placeholder=\"Confirm your password\" required class=\"w-full pl-4 pr-12 py-3 text-sm border-2 border-grey-100 rounded-xl mb-4\"> <button type=\"submit\" class=\"bg-blue-600 w-full rounded-xl px-4 py-3 text-white cursor-pointer\"><div class=\"flex items-center justify-center gap-2\"><div class=\"h-6 w-6\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 11, "> <input type=\"password\" placeholder=\"Confirm your password\" required class=\"w-full pl-4 pr-12 py-3 text-sm border-2 border-grey-100 rounded-xl mb-4\"> <button type=\"submit\" class=\"bg-blue-600 w-full rounded-xl px-4 py-3 text-white cursor-pointer\"><div class=\"flex items-center justify-center gap-2\"><div class=\"h-6 w-6\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -205,7 +189,7 @@ func SignupForm() templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 14, "</div>Create Account</div></button></form>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 12, "</div>Create Account</div></button></form>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -262,7 +246,7 @@ func VerifySignUp() templ.Component {
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 15, " ")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 13, " ")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -307,7 +291,7 @@ func VerifySignupForm() templ.Component {
 			templ_7745c5c3_Var12 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, "<form hx-post=\"/auth/verify-signup\" hx-targer=\"this\" id=\"verification-code-input-form\" hx-trigger=\"submit\"><div id=\"code-container\" class=\"flex justify-center space-x-3 mb-6\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 14, "<form hx-post=\"/auth/verify-signup\" hx-targer=\"this\" id=\"verification-code-input-form\" hx-trigger=\"submit\"><div id=\"code-container\" class=\"flex justify-center space-x-3 mb-6\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -320,7 +304,7 @@ func VerifySignupForm() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 17, "<input type=\"text\" maxlength=\"1\" class=\"")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 15, "<input type=\"text\" maxlength=\"1\" class=\"")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -333,12 +317,12 @@ func VerifySignupForm() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 18, "\">")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, "\">")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "</div><input id=\"hidden-code-input\" hidden name=\"code\"> <button type=\"submit\" class=\"bg-blue-600 w-full rounded-xl px-4 py-3 text-white cursor-pointer\"><div class=\"flex items-center justify-center gap-2\"><div class=\"h-6 w-6\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 17, "</div><input id=\"hidden-code-input\" hidden name=\"code\"> <button type=\"submit\" class=\"bg-blue-600 w-full rounded-xl px-4 py-3 text-white cursor-pointer\"><div class=\"flex items-center justify-center gap-2\"><div class=\"h-6 w-6\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -346,7 +330,7 @@ func VerifySignupForm() templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 20, "</div>Verifiy Account</div></button></form>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 18, "</div>Verifiy Account</div></button></form>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -399,7 +383,7 @@ func SuccessfullSignup() templ.Component {
 					}()
 				}
 				ctx = templ.InitializeContext(ctx)
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 21, "<div class=\"flex justify-center mb-6 mt-2\"><div class=\"w-20 h-20 rounded-full p-4 text-teal-700 bg-teal-100 stroke-2\">")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "<div class=\"flex justify-center mb-6 mt-2\"><div class=\"w-20 h-20 rounded-full p-4 text-teal-700 bg-teal-100 stroke-2\">")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -407,7 +391,7 @@ func SuccessfullSignup() templ.Component {
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 22, "</div></div>")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 20, "</div></div>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -416,7 +400,7 @@ func SuccessfullSignup() templ.Component {
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 23, " <button hx-get=\"/private\" hx-target=\"body\" hx-push-url=\"true\" class=\"bg-blue-600 w-full rounded-xl px-4 py-3 text-white cursor-pointer\"><div class=\"flex items-center justify-center gap-2\">Go to Dashboard\t<div class=\"h-6 w-6\">")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 21, " <button hx-get=\"/chats\" hx-target=\"body\" hx-push-url=\"true\" class=\"bg-blue-600 w-full rounded-xl px-4 py-3 text-white cursor-pointer\"><div class=\"flex items-center justify-center gap-2\">Go to Dashboard\t<div class=\"h-6 w-6\">")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -424,7 +408,7 @@ func SuccessfullSignup() templ.Component {
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 24, "</div></div></button>")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 22, "</div></div></button>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}

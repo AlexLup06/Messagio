@@ -3,7 +3,7 @@ package main
 import (
 	"log"
 
-	"messaging-app/messaging/backend"
+	"messaging-app/services/messaging/backend"
 )
 
 func main() {

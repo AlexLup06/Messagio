@@ -8,9 +8,9 @@ package messaging
 import "github.com/a-h/templ"
 import templruntime "github.com/a-h/templ/runtime"
 
-import "messaging-app/frontend/frontend/src/views/components/layout"
+import "messaging-app/services/frontend/frontend/src/views/components/layout"
 
-func Private() templ.Component {
+func Chats(contacts []string) templ.Component {
 	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
 		templ_7745c5c3_W, ctx := templ_7745c5c3_Input.Writer, templ_7745c5c3_Input.Context
 		if templ_7745c5c3_CtxErr := ctx.Err(); templ_7745c5c3_CtxErr != nil {
@@ -43,13 +43,78 @@ func Private() templ.Component {
 				}()
 			}
 			ctx = templ.InitializeContext(ctx)
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<div id=\"body-section\">Private Messaging!!!</div>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<div id=\"body-section\" class=\"h-screen w-screen flex bg-blue-100 text-gray-800\"><!-- Left Sidebar --><div class=\"w-1/4 min-w-[260px] bg-blue-700 text-white flex flex-col\"><!-- Account + Header --><div class=\"p-4 bg-blue-800 flex items-center justify-between relative\"><span class=\"font-bold text-lg\">Chats</span><!-- Account Avatar Container --><div class=\"relative group\"><!-- Avatar --><div class=\"w-10 h-10 bg-blue-500 rounded-full flex items-center justify-center font-bold cursor-pointer\">U</div><!-- Dropdown (hover holds now) --><div class=\"absolute right-0 top-0 hidden group-hover:flex z-50\" onmouseenter=\"this.classList.add('flex')\" onmouseleave=\"this.classList.remove('flex')\"><div class=\" flex-col bg-white text-blue-700 rounded-lg shadow-lg w-52 p-3 mt-12\"><p class=\"text-sm font-medium truncate border-b border-blue-200 pb-2 mb-2\">user@example.com</p><button hx-post=\"/api/auth/public/logout\" hx-push-url=\"true\" hx-target=\"body\" class=\"text-center px-3 py-2 w-full rounded-md hover:bg-blue-100 transition font-semibold cursor-pointer\">Logout</button></div></div></div></div><!-- Search --><div class=\"p-3 bg-blue-700 border-b border-blue-600\"><input type=\"text\" placeholder=\"Search...\" class=\"w-full rounded-lg bg-blue-600 placeholder-blue-200 text-white px-3 py-2 focus:outline-none\"></div><!-- Chat List --><div class=\"flex-1 overflow-y-auto\">")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			for _, name := range contacts {
+				templ_7745c5c3_Err = Contact(name).Render(ctx, templ_7745c5c3_Buffer)
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, "</div></div><!-- Chat Section --><div id=\"chat-section\" class=\"flex-1 flex flex-col bg-white\"><div class=\"h-16 px-6 flex items-center justify-between border-b border-blue-200 bg-blue-50\"><div class=\"flex items-center gap-3\"><div class=\"w-10 h-10 bg-blue-600 text-white rounded-full flex items-center justify-center font-bold\">A</div><div><p class=\"font-semibold text-blue-700\">Alice</p><p class=\"text-sm text-blue-400\">online</p></div></div></div><div class=\"flex-1 overflow-y-auto p-6 space-y-4 bg-blue-50\"><div class=\"flex justify-start\"><div class=\"max-w-xs bg-white border border-blue-100 p-3 rounded-xl rounded-bl-none shadow\"><p>Hey! How’s your day?</p><p class=\"text-xs text-blue-400 text-right mt-1\">10:32 AM</p></div></div><div class=\"flex justify-end\"><div class=\"max-w-xs bg-blue-600 text-white p-3 rounded-xl rounded-br-none shadow\"><p>All good! Working on something cool 😎</p><p class=\"text-xs text-blue-100 text-right mt-1\">10:33 AM</p></div></div></div><div class=\"p-4 border-t border-blue-200 bg-blue-50 flex items-center gap-3\"><input type=\"text\" placeholder=\"Type a message...\" class=\"flex-1 border border-blue-200 rounded-lg px-4 py-2 focus:outline-none focus:border-blue-400\"> <button class=\"bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg transition\">Send</button></div></div></div>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			return nil
 		})
 		templ_7745c5c3_Err = layout.PartialRender().Render(templ.WithChildren(ctx, templ_7745c5c3_Var2), templ_7745c5c3_Buffer)
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		return nil
+	})
+}
+
+func Contact(name string) templ.Component {
+	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
+		templ_7745c5c3_W, ctx := templ_7745c5c3_Input.Writer, templ_7745c5c3_Input.Context
+		if templ_7745c5c3_CtxErr := ctx.Err(); templ_7745c5c3_CtxErr != nil {
+			return templ_7745c5c3_CtxErr
+		}
+		templ_7745c5c3_Buffer, templ_7745c5c3_IsBuffer := templruntime.GetBuffer(templ_7745c5c3_W)
+		if !templ_7745c5c3_IsBuffer {
+			defer func() {
+				templ_7745c5c3_BufErr := templruntime.ReleaseBuffer(templ_7745c5c3_Buffer)
+				if templ_7745c5c3_Err == nil {
+					templ_7745c5c3_Err = templ_7745c5c3_BufErr
+				}
+			}()
+		}
+		ctx = templ.InitializeContext(ctx)
+		templ_7745c5c3_Var3 := templ.GetChildren(ctx)
+		if templ_7745c5c3_Var3 == nil {
+			templ_7745c5c3_Var3 = templ.NopComponent
+		}
+		ctx = templ.ClearChildren(ctx)
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "<div class=\"flex items-center gap-3 p-3 hover:bg-blue-600 cursor-pointer transition\" hx-get=\"/chat/2\" hx-target=\"#chat-section\" hx-push-url=\"true\"><div class=\"w-10 h-10 bg-blue-500 rounded-full flex items-center justify-center font-bold\">")
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		var templ_7745c5c3_Var4 string
+		templ_7745c5c3_Var4, templ_7745c5c3_Err = templ.JoinStringErrs(string([]rune(name)[0]))
+		if templ_7745c5c3_Err != nil {
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `frontend/src/views/messaging/chats.templ`, Line: 111, Col: 28}
+		}
+		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var4))
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "</div><div class=\"flex-1\"><p class=\"font-semibold\">")
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		var templ_7745c5c3_Var5 string
+		templ_7745c5c3_Var5, templ_7745c5c3_Err = templ.JoinStringErrs(name)
+		if templ_7745c5c3_Err != nil {
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `frontend/src/views/messaging/chats.templ`, Line: 114, Col: 34}
+		}
+		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var5))
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, "</p></div></div>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

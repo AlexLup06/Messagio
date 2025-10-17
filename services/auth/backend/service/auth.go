@@ -12,10 +12,12 @@ import (
 	"net/url"
 	"strings"
 
-	"messaging-app/auth/backend/domain"
-	customErrors "messaging-app/auth/backend/helpers/errors"
-	"messaging-app/auth/backend/helpers/passwords"
-	"messaging-app/auth/backend/repository"
+	"messaging-app/services/auth/backend/domain"
+	"messaging-app/services/auth/backend/repository"
+	"messaging-app/services/shared/dto"
+	customErrors "messaging-app/services/shared/helpers/errors"
+	"messaging-app/services/shared/helpers/passwords"
+	"messaging-app/services/shared/service"
 
 	"github.com/golang-jwt/jwt/v4"
 	"google.golang.org/api/idtoken"
@@ -57,14 +59,14 @@ type AuthService struct {
 	googleClientId string
 	authStorage    repository.AuthStorage
 	userService    *UserService
-	tokenService   *TokenService
+	tokenService   *service.TokenService
 }
 
 func NewAuthService(
 	googleClientId string,
 	authStorage repository.AuthStorage,
 	userService *UserService,
-	tokenService *TokenService,
+	tokenService *service.TokenService,
 ) *AuthService {
 	return &AuthService{
 		googleClientId: googleClientId,
@@ -74,24 +76,24 @@ func NewAuthService(
 	}
 }
 
-func (a *AuthService) LoginWithEmail(ctx context.Context, email, password string) (UserInfo, error) {
+func (a *AuthService) LoginWithEmail(ctx context.Context, email, password string) (dto.UserDTO, error) {
 	user, err := a.userService.GetUserByEmail(ctx, email)
 	if err != nil {
-		return UserInfo{}, err
+		return dto.UserDTO{}, err
 	}
 
 	emailAuth, err := a.authStorage.GetAuthProviderByUserId(ctx, user.ID, repository.METHOD_EMAIL)
 	if err != nil {
 		// the auth provider "email" does not exist
-		return UserInfo{}, err
+		return dto.UserDTO{}, err
 	}
 
 	isSame, err := passwords.IsSamePassword(password, *emailAuth.PasswordHash)
 	if err != nil || !isSame {
-		return UserInfo{}, customErrors.NewUnauthorizedError("invalid password")
+		return dto.UserDTO{}, customErrors.NewUnauthorizedError("invalid password")
 	}
 
-	userInfo := UserInfo{
+	userInfo := dto.UserDTO{
 		UserId:   user.ID,
 		Username: user.Username,
 		Email:    *user.Email,
@@ -214,7 +216,7 @@ func (a *AuthService) ValidateGoogleIdToken(ctx context.Context, idToken string)
 	return payload, err
 }
 
-func (a *AuthService) GoogleLogin(ctx context.Context, payload *idtoken.Payload) (UserInfo, error) {
+func (a *AuthService) GoogleLogin(ctx context.Context, payload *idtoken.Payload) (dto.UserDTO, error) {
 
 	// check if user already exists with email or sub
 	email := payload.Claims["email"].(string)
@@ -224,14 +226,14 @@ func (a *AuthService) GoogleLogin(ctx context.Context, payload *idtoken.Payload)
 
 	user, err := a.userService.GetUserByEmail(ctx, email)
 	if err != nil && err != customErrors.ErrUserDoesNotExist {
-		return UserInfo{}, err
+		return dto.UserDTO{}, err
 	}
 	if err != customErrors.ErrUserDoesNotExist {
 		emailExists = true
 	}
 
 	if emailExists {
-		userInfo := UserInfo{
+		userInfo := dto.UserDTO{
 			Email:    *user.Email,
 			UserId:   user.ID,
 			Username: givenName,
@@ -239,7 +241,7 @@ func (a *AuthService) GoogleLogin(ctx context.Context, payload *idtoken.Payload)
 
 		_, err := a.authStorage.GetAuthProviderByUserId(ctx, user.ID, repository.METHOD_GOOGLE)
 		if err != nil && err != customErrors.ErrAuthProviderDoesNotExist {
-			return UserInfo{}, err
+			return dto.UserDTO{}, err
 		}
 
 		// if email and sub exist: login user
@@ -255,7 +257,7 @@ func (a *AuthService) GoogleLogin(ctx context.Context, payload *idtoken.Payload)
 		}
 		err = a.authStorage.CreateAuthProvider(ctx, googleAuthProvider)
 		if err != nil {
-			return UserInfo{}, err
+			return dto.UserDTO{}, err
 		}
 		return userInfo, nil
 	}
@@ -267,15 +269,15 @@ func (a *AuthService) GoogleLogin(ctx context.Context, payload *idtoken.Payload)
 	if err == nil {
 		err := a.userService.UpdateUserEmail(ctx, googleAuthProvider.UserID, email)
 		if err != nil {
-			return UserInfo{}, err
+			return dto.UserDTO{}, err
 		}
 
 		user, err := a.userService.GetUserByEmail(ctx, email)
 		if err != nil {
-			return UserInfo{}, err
+			return dto.UserDTO{}, err
 		}
 
-		userInfo := UserInfo{
+		userInfo := dto.UserDTO{
 			Email:    *user.Email,
 			UserId:   user.ID,
 			Username: givenName,
@@ -287,7 +289,7 @@ func (a *AuthService) GoogleLogin(ctx context.Context, payload *idtoken.Payload)
 	// if email and sub do not exist: create new account
 	userInfo, err := a.userService.CreateUser(ctx, email, givenName)
 	if err != nil {
-		return UserInfo{}, err
+		return dto.UserDTO{}, err
 	}
 	googleAuthProvider = domain.AuthProvider{
 		UserID:         userInfo.UserId,
@@ -299,15 +301,15 @@ func (a *AuthService) GoogleLogin(ctx context.Context, payload *idtoken.Payload)
 	return userInfo, nil
 }
 
-func (a *AuthService) EmailSignUp(ctx context.Context, request SignUpWithEmailRequest) (UserInfo, error) {
+func (a *AuthService) EmailSignUp(ctx context.Context, request SignUpWithEmailRequest) (dto.UserDTO, error) {
 	hashedPassword, err := passwords.HashPassword(request.Password)
 	if err != nil {
-		return UserInfo{}, err
+		return dto.UserDTO{}, err
 	}
 
 	user, err := a.userService.GetUserByEmail(ctx, request.Email)
 	if err != nil && err != customErrors.ErrUserDoesNotExist {
-		return UserInfo{}, err
+		return dto.UserDTO{}, err
 	}
 
 	// user with this email already exists: check if email auth provider exists
@@ -315,19 +317,19 @@ func (a *AuthService) EmailSignUp(ctx context.Context, request SignUpWithEmailRe
 		_, err := a.authStorage.GetAuthProviderByUserId(ctx, user.ID, repository.METHOD_EMAIL)
 		if err != nil && err != customErrors.ErrAuthProviderDoesNotExist {
 			// some other error happened
-			return UserInfo{}, err
+			return dto.UserDTO{}, err
 		}
 
 		// if email and email authProvider exist: send email to user that he already has an account
 		if err != customErrors.ErrAuthProviderDoesNotExist {
-			return UserInfo{}, customErrors.ErrEmailAlreadyVerified
+			return dto.UserDTO{}, customErrors.ErrEmailAlreadyVerified
 		}
 
 		user, err := a.userService.GetUserByEmail(ctx, request.Email)
 		if err != nil {
-			return UserInfo{}, err
+			return dto.UserDTO{}, err
 		}
-		userInfo := UserInfo{
+		userInfo := dto.UserDTO{
 			UserId:   user.ID,
 			Email:    *user.Email,
 			Username: user.Username,
@@ -341,7 +343,7 @@ func (a *AuthService) EmailSignUp(ctx context.Context, request SignUpWithEmailRe
 
 		err = a.authStorage.CreateAuthProvider(ctx, authProvider)
 		if err != nil {
-			return UserInfo{}, err
+			return dto.UserDTO{}, err
 		}
 
 		// we created an unverified user
@@ -350,12 +352,12 @@ func (a *AuthService) EmailSignUp(ctx context.Context, request SignUpWithEmailRe
 	}
 
 	// user does not exist: we need to create an unverified user
-	userInfo, err := a.userService.CreateUser(ctx, request.Email, "Pia")
+	userInfo, err := a.userService.CreateUser(ctx, request.Email, request.Email)
 	if err != nil {
 		if err == customErrors.ErrUnverifiedUserAlreadyExists {
 			return userInfo, customErrors.ErrUnverifiedUserAlreadyExists
 		}
-		return UserInfo{}, err
+		return dto.UserDTO{}, err
 	}
 
 	authProvider := domain.AuthProvider{
@@ -366,7 +368,7 @@ func (a *AuthService) EmailSignUp(ctx context.Context, request SignUpWithEmailRe
 
 	err = a.authStorage.CreateAuthProvider(ctx, authProvider)
 	if err != nil {
-		return UserInfo{}, err
+		return dto.UserDTO{}, err
 	}
 
 	// we created an unverified user

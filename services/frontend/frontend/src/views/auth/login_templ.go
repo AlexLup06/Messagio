@@ -9,8 +9,8 @@ import "github.com/a-h/templ"
 import templruntime "github.com/a-h/templ/runtime"
 
 import (
-	"messaging-app/frontend/frontend/src/views/components/icons"
-	"messaging-app/frontend/frontend/src/views/components/layout"
+	"messaging-app/services/frontend/frontend/src/views/components/icons"
+	"messaging-app/services/frontend/frontend/src/views/components/layout"
 )
 
 func Login() templ.Component {
@@ -112,15 +112,7 @@ func login() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, " <div class=\"relative flex justify-center my-5\"><p class=\"bg-white text-sm px-4\">Or, Login with</p><div class=\"absolute w-full top-1/2 -translate-y-1/2 left 0 h-0.5 bg-grey-200 -z-10\"></div></div><div class=\"flex flex-col gap-1 mb-6\">")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-			templ_7745c5c3_Err = GoogleSignin("Sign in").Render(ctx, templ_7745c5c3_Buffer)
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "</div><div class=\"text-center\"><p>Don't have an Account? &nbsp; <a hx-get=\"/auth/signup\" hx-target=\"body\" hx-push-url=\"true\" class=\"cursor-pointer underline text-blue-800\">Create an account</a></p></div>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, "        <div class=\"text-center mt-6\"><p>Don't have an Account? &nbsp; <a hx-get=\"/auth/signup\" hx-target=\"body\" hx-push-url=\"true\" class=\"cursor-pointer underline text-blue-800\">Create an account</a></p></div>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -155,7 +147,7 @@ func LoginForm() templ.Component {
 			templ_7745c5c3_Var5 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "<form autocomplete=\"on\" hx-post=\"/api/auth/public/login\" hx-target=\"this\" hx-swap=\"outerHTML\" hx-on=\"htmx:beforeSwap: if(event.detail.xhr.status === 200) { window.location.href = '/private'; }\"><label for=\"email\" class=\"pb-4 text-grey-800\"><div class=\"pb-1.5\">Email <span class=\"text-red-600\">*</span></div></label> ")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "<form autocomplete=\"on\" hx-post=\"/api/auth/public/login\" hx-target=\"this\" hx-swap=\"outerHTML\"><label for=\"email\" class=\"pb-4 text-grey-800\"><div class=\"pb-1.5\">Email <span class=\"text-red-600\">*</span></div></label> ")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -166,7 +158,7 @@ func LoginForm() templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, "<input type=\"email\" id=\"email\" name=\"email\" autocomplete=\"username\" placeholder=\"Enter your email address\" required class=\"")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "<input type=\"email\" id=\"email\" name=\"email\" autocomplete=\"username\" placeholder=\"Enter your email address\" required class=\"")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -179,12 +171,12 @@ func LoginForm() templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, "\"")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, "\"")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		if ctx.Value("isWrongEmail") == "true" {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 7, " value=\"")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, " value=\"")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -197,17 +189,17 @@ func LoginForm() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, "\"")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 7, "\"")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 9, "> <label for=\"current-password\" class=\"text-grey-800\"><div class=\"pb-1.5\">Password <span class=\"text-red-600\">*</span></div></label><div x-data=\"{ show: false }\" class=\"mb-4 relative\"><input :type=\"show ? 'text' : 'password'\" id=\"current-password\" name=\"password\" autocomplete=\"current-password\" placeholder=\"Enter your password\" required class=\"w-full pl-4 pr-12 py-3 text-sm border-2 border-grey-100 rounded-xl\"")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, "> <label for=\"current-password\" class=\"text-grey-800\"><div class=\"pb-1.5\">Password <span class=\"text-red-600\">*</span></div></label><div x-data=\"{ show: false }\" class=\"mb-4 relative\"><input :type=\"show ? 'text' : 'password'\" id=\"current-password\" name=\"password\" autocomplete=\"current-password\" placeholder=\"Enter your password\" required class=\"w-full pl-4 pr-12 py-3 text-sm border-2 border-grey-100 rounded-xl\"")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		if ctx.Value("isWrongEmail") == "true" {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 10, " value=\"")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 9, " value=\"")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -220,12 +212,12 @@ func LoginForm() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 11, "\"")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 10, "\"")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 12, "> <button type=\"button\" @click=\"show = !show\" class=\"absolute cursor-pointer right-0 h-full px-4\"><div class=\"h-5 w-5 my-auto\"><div x-show=\"!show\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 11, "> <button type=\"button\" @click=\"show = !show\" class=\"absolute cursor-pointer right-0 h-full px-4\"><div class=\"h-5 w-5 my-auto\"><div x-show=\"!show\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -233,7 +225,7 @@ func LoginForm() templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 13, "</div><div x-show=\"show\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 12, "</div><div x-show=\"show\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -241,7 +233,7 @@ func LoginForm() templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 14, "</div></div></button></div><div class=\"flex justify-between mb-4\"><label class=\"flex items-center space-x-1.5 cursor-pointer select-none\"><input type=\"checkbox\" name=\"remember\" class=\"peer hidden\" checked><div class=\"h-4.5 w-4.5 rounded-md border-2 border-blue-600 flex items-center justify-center peer-checked:bg-blue-600 transition\"><!-- Checkmark --><svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 20 20\" fill=\"currentColor\" class=\"w-4 h-4 text-white peer-checked:block\"><path fill-rule=\"evenodd\" d=\"M16.707 5.293a1 1 0 010 1.414L8.414 15l-4.707-4.707a1 1 0 011.414-1.414L8.414 12.586l7.293-7.293a1 1 0 011.414 0z\" clip-rule=\"evenodd\"></path></svg></div><span class=\"text-blue-800 text-sm\">Remember me</span></label><div><a hx-get=\"/auth/request-password-reset\" hx-target=\"body\" hx-push-url=\"true\" class=\"cursor-pointer text-sm text-blue-800\">Forgot your password?</a></div></div><button type=\"submit\" class=\"bg-blue-600 w-full rounded-xl px-4 py-3 text-white cursor-pointer\"><div class=\"flex items-center justify-center gap-2\"><div class=\"h-6 w-6\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 13, "</div></div></button></div><div class=\"flex justify-between mb-4\"><label class=\"flex items-center space-x-1.5 cursor-pointer select-none\"><input type=\"checkbox\" name=\"remember\" class=\"peer hidden\" checked><div class=\"h-4.5 w-4.5 rounded-md border-2 border-blue-600 flex items-center justify-center peer-checked:bg-blue-600 transition\"><svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 20 20\" fill=\"currentColor\" class=\"w-4 h-4 text-white peer-checked:block\"><path fill-rule=\"evenodd\" d=\"M16.707 5.293a1 1 0 010 1.414L8.414 15l-4.707-4.707a1 1 0 011.414-1.414L8.414 12.586l7.293-7.293a1 1 0 011.414 0z\" clip-rule=\"evenodd\"></path></svg></div><span class=\"text-blue-800 text-sm\">Remember me</span></label></div><button type=\"submit\" class=\"bg-blue-600 w-full rounded-xl px-4 py-3 text-white cursor-pointer\"><div class=\"flex items-center justify-center gap-2\"><div class=\"h-6 w-6\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -249,7 +241,7 @@ func LoginForm() templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 15, "</div>Log In</div></button></form>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 14, "</div>Log In</div></button></form>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

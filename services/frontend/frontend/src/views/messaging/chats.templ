@@ -1,11 +1,118 @@
 package messaging
 
-import "messaging-app/frontend/frontend/src/views/components/layout"
+import "messaging-app/services/frontend/frontend/src/views/components/layout"
 
-templ Private() {
+templ Chats(contacts []string) {
 	@layout.PartialRender() {
-		<div id="body-section">
-			Private Messaging!!!
+		<div
+			id="body-section"
+			class="h-screen w-screen flex bg-blue-100 text-gray-800"
+		>
+			<!-- Left Sidebar -->
+			<div class="w-1/4 min-w-[260px] bg-blue-700 text-white flex flex-col">
+				<!-- Account + Header -->
+				<div class="p-4 bg-blue-800 flex items-center justify-between relative">
+					<span class="font-bold text-lg">Chats</span>
+					<!-- Account Avatar Container -->
+					<div class="relative group">
+						<!-- Avatar -->
+						<div class="w-10 h-10 bg-blue-500 rounded-full flex items-center justify-center font-bold cursor-pointer">
+							U
+						</div>
+						<!-- Dropdown (hover holds now) -->
+						<div
+							class="absolute right-0 top-0 hidden group-hover:flex z-50"
+							onmouseenter="this.classList.add('flex')"
+							onmouseleave="this.classList.remove('flex')"
+						>
+							<div
+								class=" flex-col bg-white text-blue-700 rounded-lg shadow-lg w-52 p-3 mt-12"
+							>
+								<p class="text-sm font-medium truncate border-b border-blue-200 pb-2 mb-2">
+									user@example.com
+								</p>
+								<button
+									hx-post="/api/auth/public/logout"
+									hx-push-url="true"
+									hx-target="body"
+									class="text-center px-3 py-2 w-full rounded-md hover:bg-blue-100 transition font-semibold cursor-pointer"
+								>
+									Logout
+								</button>
+							</div>
+						</div>
+					</div>
+				</div>
+				<!-- Search -->
+				<div class="p-3 bg-blue-700 border-b border-blue-600">
+					<input
+						type="text"
+						placeholder="Search..."
+						class="w-full rounded-lg bg-blue-600 placeholder-blue-200 text-white px-3 py-2 focus:outline-none"
+					/>
+				</div>
+				<!-- Chat List -->
+				<div class="flex-1 overflow-y-auto">
+					for _,name := range contacts {
+						@Contact(name)
+					}
+				</div>
+			</div>
+			<!-- Chat Section -->
+			<div id="chat-section" class="flex-1 flex flex-col bg-white">
+				<div class="h-16 px-6 flex items-center justify-between border-b border-blue-200 bg-blue-50">
+					<div class="flex items-center gap-3">
+						<div class="w-10 h-10 bg-blue-600 text-white rounded-full flex items-center justify-center font-bold">
+							A
+						</div>
+						<div>
+							<p class="font-semibold text-blue-700">Alice</p>
+							<p class="text-sm text-blue-400">online</p>
+						</div>
+					</div>
+				</div>
+				<div class="flex-1 overflow-y-auto p-6 space-y-4 bg-blue-50">
+					<div class="flex justify-start">
+						<div class="max-w-xs bg-white border border-blue-100 p-3 rounded-xl rounded-bl-none shadow">
+							<p>Hey! How’s your day?</p>
+							<p class="text-xs text-blue-400 text-right mt-1">10:32 AM</p>
+						</div>
+					</div>
+					<div class="flex justify-end">
+						<div class="max-w-xs bg-blue-600 text-white p-3 rounded-xl rounded-br-none shadow">
+							<p>All good! Working on something cool 😎</p>
+							<p class="text-xs text-blue-100 text-right mt-1">10:33 AM</p>
+						</div>
+					</div>
+				</div>
+				<div class="p-4 border-t border-blue-200 bg-blue-50 flex items-center gap-3">
+					<input
+						type="text"
+						placeholder="Type a message..."
+						class="flex-1 border border-blue-200 rounded-lg px-4 py-2 focus:outline-none focus:border-blue-400"
+					/>
+					<button class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg transition">
+						Send
+					</button>
+				</div>
+			</div>
 		</div>
 	}
+}
+
+templ Contact(name string) {
+	<div
+		class="flex items-center gap-3 p-3 hover:bg-blue-600 cursor-pointer transition"
+		hx-get="/chat/2"
+		hx-target="#chat-section"
+		hx-push-url="true"
+	>
+		<div class="w-10 h-10 bg-blue-500 rounded-full flex items-center justify-center font-bold">
+			{ string([]rune(name)[0]) }
+		</div>
+		<div class="flex-1">
+			<p class="font-semibold">{ name }</p>
+			// <p class="text-sm text-blue-200 truncate">How’s it going?</p>
+		</div>
+	</div>
 }

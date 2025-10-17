@@ -4,14 +4,15 @@ import (
 	"context"
 	"fmt"
 
-	"messaging-app/auth/backend/config"
-	"messaging-app/auth/backend/db"
-	"messaging-app/auth/backend/handler"
-	"messaging-app/auth/backend/service"
+	"messaging-app/services/auth/backend/config"
+	"messaging-app/services/auth/backend/db"
+	"messaging-app/services/auth/backend/handler"
+	"messaging-app/services/auth/backend/service"
+	sharedService "messaging-app/services/shared/service"
 
 	"github.com/sethvargo/go-envconfig"
 
-	"messaging-app/auth/backend/middleware"
+	"messaging-app/services/auth/backend/middleware"
 
 	"github.com/gin-gonic/gin"
 )
@@ -40,7 +41,7 @@ func RealMain() error {
 	authDb := db.NewAuthDb()
 
 	// services
-	tokenService := service.NewTokenService([]byte(cfg.JWTKey))
+	tokenService := sharedService.NewTokenService([]byte(cfg.JWTKey))
 	userService := service.NewUserService(userDb)
 	sessionService := service.NewSessionService(sessionsDb, tokenService)
 	authService := service.NewAuthService(cfg.GoogleClientId, authDb, userService, tokenService)

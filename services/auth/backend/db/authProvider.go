@@ -3,9 +3,9 @@ package db
 import (
 	"context"
 
-	"messaging-app/auth/backend/domain"
-	customErrors "messaging-app/auth/backend/helpers/errors"
-	"messaging-app/auth/backend/repository"
+	"messaging-app/services/auth/backend/domain"
+	"messaging-app/services/auth/backend/repository"
+	customErrors "messaging-app/services/shared/helpers/errors"
 )
 
 type authDb struct{}

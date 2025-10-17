@@ -8,7 +8,7 @@ package home
 import "github.com/a-h/templ"
 import templruntime "github.com/a-h/templ/runtime"
 
-import "messaging-app/frontend/frontend/src/views/components/layout"
+import "messaging-app/services/frontend/frontend/src/views/components/layout"
 
 func Homepage() templ.Component {
 	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
@@ -43,7 +43,7 @@ func Homepage() templ.Component {
 				}()
 			}
 			ctx = templ.InitializeContext(ctx)
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<div id=\"body-section\">Test Messaging!!!<div><a hx-get=\"/auth/signup\" hx-target=\"body\" hx-push-url=\"true\" class=\"cursor-pointer underline text-blue-800\">Signup</a></div><div><a hx-get=\"/auth/login\" hx-target=\"body\" hx-push-url=\"true\" class=\"cursor-pointer underline text-blue-800\">Login</a></div></div>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<div id=\"body-section\" class=\"min-h-screen flex flex-col items-center justify-center bg-blue-600 text-white text-center\"><h1 class=\"text-5xl font-extrabold mb-4\">Welcome to MessagingApp 🎉</h1><p class=\"text-blue-100 text-lg mb-10\">Login, chat, and have fun!</p><div class=\"flex justify-center gap-4\"><a hx-get=\"/auth/signup\" hx-target=\"body\" hx-push-url=\"true\" class=\"px-8 py-3 bg-white text-blue-700 font-semibold rounded-xl shadow hover:bg-blue-100 transition cursor-pointer\">Signup</a> <a hx-get=\"/auth/login\" hx-target=\"body\" hx-push-url=\"true\" class=\"px-8 py-3 border border-white text-white font-semibold rounded-xl hover:bg-blue-500 transition cursor-pointer\">Login</a></div></div>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

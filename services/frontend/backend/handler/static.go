@@ -1,7 +1,7 @@
 package handler
 
 import (
-	"messaging-app/frontend/backend/middleware"
+	"messaging-app/services/frontend/backend/middleware"
 
 	"github.com/gin-gonic/gin"
 )

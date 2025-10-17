@@ -46,3 +46,7 @@
 2025-10-12 18:16:11,279 INFO success: sleep entered RUNNING state, process has stayed up for > than 1 seconds (startsecs)
 2025-10-12 18:16:11,285 INFO success: sshd entered RUNNING state, process has stayed up for > than 1 seconds (startsecs)
 2025-10-13 06:58:54,635 INFO reaped unknown pid 1591 (exit status 255)
+2025-10-15 12:32:14,109 WARN received SIGTERM indicating exit request
+2025-10-15 12:32:14,117 INFO waiting for sleep, sshd to die
+2025-10-15 12:32:14,126 INFO stopped: sshd (exit status 0)
+2025-10-15 12:32:14,128 WARN stopped: sleep (terminated by SIGTERM)

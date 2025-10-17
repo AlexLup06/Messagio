@@ -3,12 +3,14 @@ package backend
 import (
 	"context"
 	"fmt"
+	"log"
 
 	"github.com/sethvargo/go-envconfig"
 
-	"messaging-app/frontend/backend/config"
-	"messaging-app/frontend/backend/handler"
-	"messaging-app/frontend/backend/middleware"
+	"messaging-app/services/frontend/backend/config"
+	"messaging-app/services/frontend/backend/grpc"
+	"messaging-app/services/frontend/backend/handler"
+	"messaging-app/services/frontend/backend/middleware"
 
 	"github.com/gin-gonic/gin"
 )
@@ -24,11 +26,17 @@ func RealMain() error {
 		gin.SetMode(gin.ReleaseMode)
 	}
 
+	messagingClient, grpcConn, err := grpc.NewMessagingClient()
+	if err != nil {
+		log.Fatalf("failed to connect to messaging gRPC server: %v", err)
+	}
+	defer grpcConn.Close()
+
 	// handlers
 	router := gin.Default()
 	staticHandler := handler.NewStaticHandler(router)
 	homeHandler := handler.NewHomeHandler(router)
-	messagingHandler := handler.NewMessagingHandler(router)
+	messagingHandler := handler.NewMessagingHandler(router, messagingClient)
 	authHandler := handler.NewAuthHandler(router)
 
 	// static

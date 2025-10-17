@@ -1,0 +1,60 @@
+package service
+
+import (
+	"context"
+
+	"messaging-app/services/messaging/backend/domain"
+	"messaging-app/services/messaging/backend/repository"
+	"messaging-app/services/shared/dto"
+	customErrors "messaging-app/services/shared/helpers/errors"
+
+	"github.com/google/uuid"
+)
+
+type MessageService struct {
+	messages      repository.Message
+	participants  repository.Participant
+	conversations repository.Conversation
+}
+
+func NewMessageService(m repository.Message, p repository.Participant, c repository.Conversation) *MessageService {
+	return &MessageService{
+		messages:      m,
+		participants:  p,
+		conversations: c,
+	}
+}
+
+func (s *MessageService) SendMessage(ctx context.Context, dto dto.SendMessageDTO) (domain.Message, error) {
+	// Optional: check if user is a participant
+	participants, err := s.participants.GetParticipants(ctx, dto.ConversationID)
+	if err != nil {
+		return domain.Message{}, err
+	}
+	found := false
+	for _, p := range participants {
+		if p.UserID == dto.SenderID {
+			found = true
+			break
+		}
+	}
+	if !found {
+		return domain.Message{}, customErrors.ErrForbidden
+	}
+
+	msg := domain.Message{
+		ConversationID: dto.ConversationID,
+		SenderID:       dto.SenderID,
+		Body:           dto.Body,
+	}
+
+	return s.messages.CreateMessage(ctx, msg)
+}
+
+func (s *MessageService) GetMessages(ctx context.Context, conversationID uuid.UUID) ([]domain.Message, error) {
+	return s.messages.GetMessagesByConversation(ctx, conversationID)
+}
+
+func (s *MessageService) MarkDelivered(ctx context.Context, messageID uuid.UUID) error {
+	return s.messages.MarkDelivered(ctx, messageID)
+}

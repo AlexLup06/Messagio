@@ -6,7 +6,7 @@ import (
 	"errors"
 	"fmt"
 
-	"messaging-app/messaging/backend/repository"
+	"messaging-app/services/messaging/backend/repository"
 
 	"gorm.io/gorm"
 )

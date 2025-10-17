@@ -3,14 +3,17 @@ package backend
 import (
 	"context"
 	"fmt"
+	"log"
 
-	"messaging-app/messaging/backend/config"
-	"messaging-app/messaging/backend/db"
-	"messaging-app/messaging/backend/handler"
+	"messaging-app/services/messaging/backend/config"
+	"messaging-app/services/messaging/backend/db"
+	"messaging-app/services/messaging/backend/grpc"
+	"messaging-app/services/messaging/backend/handler"
+	"messaging-app/services/messaging/backend/service"
 
 	"github.com/sethvargo/go-envconfig"
 
-	"messaging-app/messaging/backend/middleware"
+	"messaging-app/services/messaging/backend/middleware"
 
 	"github.com/gin-gonic/gin"
 )
@@ -34,21 +37,30 @@ func RealMain() error {
 	contextDb := db.NewContextDb(dbClient.GormDb())
 
 	// storage
+	messageDb := db.NewMessageDb()
+	participantDb := db.NewParticipantDb()
+	conversationDb := db.NewConversationDb()
 
 	// services
+	conversationService := service.NewConversationService(conversationDb, participantDb)
+	messageService := service.NewMessageService(messageDb, participantDb, conversationDb)
+	participantService := service.NewParticipantService(participantDb, conversationDb)
 
 	// handlers
 	router := gin.Default()
-	messagingHandler := handler.NewMessagingHandler(router)
+	messagingHandler := handler.NewMessagingHandler(router, messageService, conversationService, participantService)
 
 	// middleware
-	checkHTMXMiddleware := middleware.CheckHTMXRequest()
 	dbHandleMiddleware := middleware.InjectDbHandle(contextDb)
 
-	router.Use(checkHTMXMiddleware)
-
 	// Routes
-	messagingHandler.Routes(dbHandleMiddleware, checkHTMXMiddleware)
+	messagingHandler.Routes(dbHandleMiddleware)
+
+	go func() {
+		if err := grpc.RunGRPCServer(messageService, conversationService); err != nil {
+			log.Fatalf("failed to run gRPC server: %v", err)
+		}
+	}()
 
 	if err := router.Run(":8080"); err != nil {
 		return err

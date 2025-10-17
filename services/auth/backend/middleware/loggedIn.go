@@ -3,23 +3,23 @@ package middleware
 import (
 	"net/http"
 
-	"messaging-app/auth/backend/helpers/cookie"
-	"messaging-app/auth/backend/helpers/ctxHelpers"
-	"messaging-app/auth/backend/helpers/token"
-	"messaging-app/auth/backend/repository"
-	"messaging-app/auth/backend/service"
+	"messaging-app/services/auth/backend/service"
+	"messaging-app/services/frontend/backend/helpers/ctxHelpers"
+	"messaging-app/services/shared/dto"
+	"messaging-app/services/shared/helpers/cookie"
+	"messaging-app/services/shared/helpers/token"
 
 	"github.com/gin-gonic/gin"
 )
 
 func EnsureLoggedIn(sessionService *service.SessionService) gin.HandlerFunc {
 	return func(ctx *gin.Context) {
-		accessCookieString, err := ctx.Cookie(repository.ACCESS_COOKIE.Type)
+		accessCookieString, err := ctx.Cookie(dto.ACCESS_COOKIE.Type)
 
 		// Case: We have no access cookie, so we check refresh cookie and generate new access token/cookie
 		if err != nil || accessCookieString == "" {
 			// check refresh token
-			refreshCookieString, err := ctx.Cookie(repository.REFRESH_COOKIE.Type)
+			refreshCookieString, err := ctx.Cookie(dto.REFRESH_COOKIE.Type)
 			if err != nil || refreshCookieString == "" {
 				ctx.Redirect(http.StatusFound, "/auth/login")
 				ctx.Abort()
@@ -41,7 +41,7 @@ func EnsureLoggedIn(sessionService *service.SessionService) gin.HandlerFunc {
 				ctx.Abort()
 				return
 			}
-			cookie.SetCookie(ctx, accessTokenString, repository.ACCESS_COOKIE.Type, token.TTLAccessToken, true)
+			cookie.SetCookie(ctx, accessTokenString, dto.ACCESS_COOKIE.Type, token.TTLAccessToken, true)
 			ctx.Next()
 			return
 		}

@@ -5,29 +5,25 @@ import (
 	"fmt"
 	"time"
 
-	"messaging-app/auth/backend/domain"
-	"messaging-app/auth/backend/helpers/passwords"
-	"messaging-app/auth/backend/helpers/token"
-	"messaging-app/auth/backend/repository"
+	"messaging-app/services/auth/backend/domain"
+	"messaging-app/services/auth/backend/repository"
+	"messaging-app/services/shared/dto"
+	"messaging-app/services/shared/helpers/passwords"
+	"messaging-app/services/shared/helpers/token"
+	sharedService "messaging-app/services/shared/service"
 )
-
-type UserInfo struct {
-	UserId   string
-	Username string
-	Email    string
-}
 
 type SessionService struct {
 	sessionStorage repository.SessionStorage
-	tokenService   *TokenService
+	tokenService   *sharedService.TokenService
 }
 
-func NewSessionService(sessionStorage repository.SessionStorage, tokenService *TokenService) *SessionService {
+func NewSessionService(sessionStorage repository.SessionStorage, tokenService *sharedService.TokenService) *SessionService {
 	return &SessionService{sessionStorage: sessionStorage, tokenService: tokenService}
 }
 
 // Only called in Login or Signup
-func (s *SessionService) CreateRefreshToken(ctx context.Context, userInfo UserInfo) (string, error) {
+func (s *SessionService) CreateRefreshToken(ctx context.Context, userInfo dto.UserDTO) (string, error) {
 	refreshTokenString, refreshToken, err := s.tokenService.GenerateUserInfoJWT(userInfo, token.TTLRefreshToken)
 	if err != nil {
 		return "", err
@@ -58,7 +54,7 @@ func (s *SessionService) CreateRefreshToken(ctx context.Context, userInfo UserIn
 	return refreshTokenString, nil
 }
 
-func (s *SessionService) CreateAccessToken(ctx context.Context, userInfo UserInfo) (string, error) {
+func (s *SessionService) CreateAccessToken(ctx context.Context, userInfo dto.UserDTO) (string, error) {
 	accessTokenString, _, err := s.tokenService.GenerateUserInfoJWT(userInfo, token.TTLAccessToken)
 	if err != nil {
 		return "", err
@@ -66,19 +62,19 @@ func (s *SessionService) CreateAccessToken(ctx context.Context, userInfo UserInf
 	return accessTokenString, nil
 }
 
-func (s *SessionService) VerifyRefreshToken(ctx context.Context, refreshTokenString string) (bool, UserInfo, error) {
+func (s *SessionService) VerifyRefreshToken(ctx context.Context, refreshTokenString string) (bool, dto.UserDTO, error) {
 	refreshToken, err := s.tokenService.ParseUserInfoJWT(refreshTokenString)
 	if err != nil {
-		return false, UserInfo{}, err
+		return false, dto.UserDTO{}, err
 	}
 	hashedRefreshToken := passwords.HashToken(refreshTokenString)
 
 	isValid, err := s.sessionStorage.ValidateRefreshToken(ctx, hashedRefreshToken, refreshToken.Extra.UserId)
 	if err != nil {
-		return false, UserInfo{}, err
+		return false, dto.UserDTO{}, err
 	}
 
-	userInfo := UserInfo{
+	userInfo := dto.UserDTO{
 		UserId:   refreshToken.Extra.UserId,
 		Username: refreshToken.Extra.Username,
 		Email:    refreshToken.Extra.Email,
@@ -102,10 +98,10 @@ func (s *SessionService) VerfiyUserSession(ctx context.Context, userId string) e
 	return nil
 }
 
-func (s *SessionService) VerifyAccessToken(ctx context.Context, accessTokenString string) (bool, UserInfo, error) {
+func (s *SessionService) VerifyAccessToken(ctx context.Context, accessTokenString string) (bool, dto.UserDTO, error) {
 	accessToken, err := s.tokenService.ParseUserInfoJWT(accessTokenString)
 	if err != nil {
-		return false, UserInfo{}, err
+		return false, dto.UserDTO{}, err
 	}
 
 	isValid := accessToken.VerifyExpiresAt(time.Now(), true)
@@ -130,7 +126,7 @@ func (s *SessionService) RevokeAllSessions(ctx context.Context, userId string) e
 	return nil
 }
 
-func (s *SessionService) ParseUserInfo(refreshTokenString string) (UserInfo, error) {
+func (s *SessionService) ParseUserInfo(refreshTokenString string) (dto.UserDTO, error) {
 	token, err := s.tokenService.ParseUserInfoJWT(refreshTokenString)
 	return token.Extra, err
 }

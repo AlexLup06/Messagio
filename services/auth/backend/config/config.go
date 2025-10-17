@@ -1,6 +1,6 @@
 package config
 
-import "messaging-app/auth/backend/db"
+import "messaging-app/services/auth/backend/db"
 
 // Contains all configurations of our backend by combining smaller configurations of other subsystems.
 // Like DbConfiguration, later InfluxConfiguration etc.

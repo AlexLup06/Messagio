@@ -1,6 +1,9 @@
 package service
 
-import "messaging-app/auth/backend/helpers/token"
+import (
+	"messaging-app/services/shared/dto"
+	"messaging-app/services/shared/helpers/token"
+)
 
 type TokenService struct {
 	jwtKey []byte
@@ -10,7 +13,7 @@ func NewTokenService(jwtKey []byte) *TokenService {
 	return &TokenService{jwtKey: jwtKey}
 }
 
-func (t *TokenService) GenerateUserInfoJWT(userInfo UserInfo, ttl int) (string, *token.CustomClaims[UserInfo], error) {
+func (t *TokenService) GenerateUserInfoJWT(userInfo dto.UserDTO, ttl int) (string, *token.CustomClaims[dto.UserDTO], error) {
 	tokenString, token, err := token.GenerateJWT(t.jwtKey, userInfo, ttl)
 	if err != nil {
 		return "", nil, err
@@ -18,8 +21,8 @@ func (t *TokenService) GenerateUserInfoJWT(userInfo UserInfo, ttl int) (string, 
 	return tokenString, &token, nil
 }
 
-func (t *TokenService) ParseUserInfoJWT(tokenString string) (*token.CustomClaims[UserInfo], error) {
-	token, err := token.ParseJWT[UserInfo](t.jwtKey, tokenString)
+func (t *TokenService) ParseUserInfoJWT(tokenString string) (*token.CustomClaims[dto.UserDTO], error) {
+	token, err := token.ParseJWT[dto.UserDTO](t.jwtKey, tokenString)
 	if err != nil {
 		return nil, err
 	}

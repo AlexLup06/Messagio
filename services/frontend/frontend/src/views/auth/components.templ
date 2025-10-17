@@ -1,5 +1,7 @@
 package auth
 
+import "messaging-app/services/frontend/frontend/src/views/components/icons"
+
 templ AuthLayout() {
 	<div class="flex w-full h-screen">
 		<div class="w-1/2 flex">
@@ -12,6 +14,17 @@ templ AuthLayout() {
 }
 
 templ HeaderSection(title, description string) {
+	<button
+		hx-get="/"
+		hx-target="body"
+		hx-push-url="true"
+		class="mb-8 inline-flex items-center gap-2 text-grey-700 hover:text-grey-500 font-medium transition px-2 py-1 rounded-lg cursor-pointer"
+	>
+		<span class="h-4 w-4">
+			@icons.ArrowLeft()
+		</span>
+		<span>Back</span>
+	</button>
 	<h1 class="text-4xl mb-2 text-center">{ title }</h1>
 	<h2 class="text-md mb-10 text-center text-grey-700">{ description }</h2>
 }

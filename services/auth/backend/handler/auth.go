@@ -8,15 +8,14 @@ import (
 	"net/url"
 	"strings"
 
-	"messaging-app/frontend/frontend/src/views/auth"
+	"messaging-app/services/frontend/backend/helpers/ctxHelpers"
+	"messaging-app/services/frontend/frontend/src/views/auth"
+	"messaging-app/services/shared/dto"
+	"messaging-app/services/shared/helpers/cookie"
+	"messaging-app/services/shared/helpers/render"
+	"messaging-app/services/shared/helpers/token"
 
-	"messaging-app/auth/backend/helpers/cookie"
-	"messaging-app/auth/backend/helpers/ctxHelpers"
-
-	"messaging-app/auth/backend/helpers/render"
-	"messaging-app/auth/backend/helpers/token"
-	"messaging-app/auth/backend/repository"
-	"messaging-app/auth/backend/service"
+	"messaging-app/services/auth/backend/service"
 
 	"github.com/gin-gonic/gin"
 )
@@ -55,6 +54,7 @@ func (h *AuthHandler) Routes(dbHandleMiddleware gin.HandlerFunc, ensureLoggedInM
 	authRouter.POST("/private/update-password", h.updatePasswordPOST)
 
 	authRouter.POST("/private/refresh", h.refreshTokenPOST)
+	authRouter.GET("/private/userInfo", h.userInfoGET)
 }
 
 func (h *AuthHandler) loginWithEmailPOST(ctx *gin.Context) {
@@ -98,11 +98,11 @@ func (h *AuthHandler) loginWithEmailPOST(ctx *gin.Context) {
 		rememberUser = true
 	}
 
-	cookie.SetCookie(ctx, refreshToken, repository.REFRESH_COOKIE.Type, token.TTLRefreshToken, rememberUser)
-	cookie.SetCookie(ctx, accessToken, repository.ACCESS_COOKIE.Type, token.TTLAccessToken, rememberUser)
+	cookie.SetCookie(ctx, refreshToken, dto.REFRESH_COOKIE.Type, token.TTLRefreshToken, rememberUser)
+	cookie.SetCookie(ctx, accessToken, dto.ACCESS_COOKIE.Type, token.TTLAccessToken, rememberUser)
 
-	ctx.Redirect(http.StatusFound, "/private")
-	return
+	ctx.Writer.Header().Set("HX-Redirect", "/chats")
+	ctx.Status(http.StatusFound)
 }
 
 func (h *AuthHandler) signinWithGooglePOST(ctx *gin.Context) {
@@ -152,11 +152,12 @@ func (h *AuthHandler) signinWithGooglePOST(ctx *gin.Context) {
 		return
 	}
 
-	cookie.SetCookie(ctx, refreshToken, repository.REFRESH_COOKIE.Type, token.TTLRefreshToken, true)
-	cookie.SetCookie(ctx, accessToken, repository.ACCESS_COOKIE.Type, token.TTLAccessToken, true)
+	cookie.SetCookie(ctx, refreshToken, dto.REFRESH_COOKIE.Type, token.TTLRefreshToken, true)
+	cookie.SetCookie(ctx, accessToken, dto.ACCESS_COOKIE.Type, token.TTLAccessToken, true)
 
-	ctx.Redirect(http.StatusFound, "/private")
-	return
+	// ctx.Redirect(http.StatusFound, "/chats")
+	ctx.Writer.Header().Set("HX-Redirect", "/chats")
+	ctx.Status(200)
 }
 
 func (h *AuthHandler) signupWithEmailPOST(ctx *gin.Context) {
@@ -165,9 +166,11 @@ func (h *AuthHandler) signupWithEmailPOST(ctx *gin.Context) {
 	if err != nil {
 		password := ctx.PostForm("password")
 		email := ctx.PostForm("email")
+		username := ctx.PostForm("username")
 
 		ctxHelpers.SetKV(ctx, "email", email)
 		ctxHelpers.SetKV(ctx, "password", password)
+		ctxHelpers.SetKV(ctx, "username", username)
 		ctxHelpers.SetKV(ctx, "isWrongEmail", "true")
 
 		render.Render(ctx, http.StatusUnprocessableEntity, auth.SignupForm())
@@ -195,29 +198,27 @@ func (h *AuthHandler) signupWithEmailPOST(ctx *gin.Context) {
 		return
 	}
 
-	cookie.DeleteCookie(ctx, repository.VERIFICATION_COOKIE.Type)
-	cookie.SetCookie(ctx, refreshToken, repository.REFRESH_COOKIE.Type, token.TTLRefreshToken, true)
-	cookie.SetCookie(ctx, accessToken, repository.ACCESS_COOKIE.Type, token.TTLAccessToken, true)
+	cookie.DeleteCookie(ctx, dto.VERIFICATION_COOKIE.Type)
+	cookie.SetCookie(ctx, refreshToken, dto.REFRESH_COOKIE.Type, token.TTLRefreshToken, true)
+	cookie.SetCookie(ctx, accessToken, dto.ACCESS_COOKIE.Type, token.TTLAccessToken, true)
 
 	// don't do redirect but do a HX-Push-Url and render hidden email form
 	ctx.Writer.Header().Set("HX-Redirect", "/auth/successfull-signup")
 	ctx.Status(200)
-	return
 }
 
 func (h *AuthHandler) deleteUserPOST(ctx *gin.Context) {
 	// render.Render(ctx, 200, auth.SuccessfullyDeletedUser())
-	return
 }
 
 func (h *AuthHandler) logoutPOST(ctx *gin.Context) {
 	// We have no access cookie, so we check refresh cookie and generate new access token/cookie
 	// check refresh token
-	cookie.DeleteCookie(ctx, repository.ACCESS_COOKIE.Type)
-	cookie.DeleteCookie(ctx, repository.REFRESH_COOKIE.Type)
+	cookie.DeleteCookie(ctx, dto.ACCESS_COOKIE.Type)
+	cookie.DeleteCookie(ctx, dto.REFRESH_COOKIE.Type)
 	ctx.Writer.Header().Set("HX-Redirect", "/")
 
-	refreshCookieString, err := ctx.Cookie(repository.REFRESH_COOKIE.Type)
+	refreshCookieString, err := ctx.Cookie(dto.REFRESH_COOKIE.Type)
 	if err != nil || refreshCookieString == "" {
 		ctx.String(http.StatusUnauthorized, "Refresh Cookie not Set")
 		ctx.Abort()
@@ -273,11 +274,14 @@ func (h *AuthHandler) updatePasswordPOST(ctx *gin.Context) {
 	// show confirm update password
 	ctx.Writer.Header().Set("HX-Redirect", "/auth/successfull-update-password")
 	ctx.Status(200)
-	return
+}
+
+func (h *AuthHandler) userInfoGET(ctx *gin.Context) {
+
 }
 
 func (h *AuthHandler) refreshTokenPOST(ctx *gin.Context) {
-	refreshCookieString, err := ctx.Cookie(repository.REFRESH_COOKIE.Type)
+	refreshCookieString, err := ctx.Cookie(dto.REFRESH_COOKIE.Type)
 	if err != nil || refreshCookieString == "" {
 		ctx.Redirect(http.StatusFound, "/auth/login")
 		ctx.Abort()
@@ -300,7 +304,7 @@ func (h *AuthHandler) refreshTokenPOST(ctx *gin.Context) {
 		return
 	}
 
-	cookie.SetCookie(ctx, accessTokenString, repository.ACCESS_COOKIE.Type, token.TTLAccessToken, true)
+	cookie.SetCookie(ctx, accessTokenString, dto.ACCESS_COOKIE.Type, token.TTLAccessToken, true)
 
 	var (
 		authProxy      = newProxy("http://auth:8080")
@@ -328,7 +332,6 @@ func (h *AuthHandler) refreshTokenPOST(ctx *gin.Context) {
 	req.Method = origMethod
 
 	targetProxy.ServeHTTP(ctx.Writer, req)
-
 }
 
 func newProxy(target string) http.Handler {

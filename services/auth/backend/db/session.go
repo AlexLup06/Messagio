@@ -3,8 +3,8 @@ package db
 import (
 	"context"
 
-	"messaging-app/auth/backend/domain"
-	"messaging-app/auth/backend/repository"
+	"messaging-app/services/auth/backend/domain"
+	"messaging-app/services/auth/backend/repository"
 )
 
 type sessionDb struct{}

@@ -1,0 +1,104 @@
+---
+- name: Install Kubernetes monitoring stack (Prometheus + Grafana)
+  hosts: master
+  become: yes
+  become_method: sudo
+  vars:
+    monitoring_namespace: monitoring
+    grafana_password: "admin"
+    grafana_node_port: 30300
+    grafana_storage: 5Gi
+
+  tasks:
+    ####################################################################
+    # 🧱 1. Ensure required packages are installed
+    ####################################################################
+    - name: Install dependencies for Helm
+      apt:
+        name:
+          - curl
+          - apt-transport-https
+          - ca-certificates
+        state: present
+        update_cache: yes
+
+    ####################################################################
+    # 🚀 2. Install Helm (if not installed)
+    ####################################################################
+    - name: Check if Helm is already installed
+      command: helm version --short
+      register: helm_check
+      ignore_errors: yes
+
+    - name: Install Helm if not found
+      shell: |
+        curl https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash
+      when: helm_check.rc != 0
+
+    ####################################################################
+    # 📦 3. Create namespace for monitoring
+    ####################################################################
+    - name: Create monitoring namespace
+      shell: kubectl create namespace {{ monitoring_namespace }} --dry-run=client -o yaml | kubectl apply -f -
+      changed_when: false
+
+    ####################################################################
+    # 📈 4. Add Helm repo for Prometheus and Grafana
+    ####################################################################
+    - name: Add Prometheus community repo
+      shell: |
+        helm repo add prometheus-community https://prometheus-community.github.io/helm-charts
+        helm repo update
+      args:
+        executable: /bin/bash
+
+    ####################################################################
+    # 🔍 5. Install Prometheus stack
+    ####################################################################
+    - name: Install Prometheus (kube-prometheus-stack)
+      shell: |
+        helm upgrade --install prometheus prometheus-community/kube-prometheus-stack \
+          --namespace {{ monitoring_namespace }} \
+          --set grafana.enabled=false \
+          --set prometheus.prometheusSpec.serviceMonitorSelectorNilUsesHelmValues=false
+      args:
+        executable: /bin/bash
+
+    ####################################################################
+    # 📊 6. Install Grafana
+    ####################################################################
+    - name: Install Grafana via Helm
+      shell: |
+        helm upgrade --install grafana prometheus-community/grafana \
+          --namespace {{ monitoring_namespace }} \
+          --set adminPassword="{{ grafana_password }}" \
+          --set service.type=NodePort \
+          --set service.nodePort={{ grafana_node_port }} \
+          --set persistence.enabled=true \
+          --set persistence.size={{ grafana_storage }}
+      args:
+        executable: /bin/bash
+
+    ####################################################################
+    # 🕒 7. Wait until Grafana pod is ready
+    ####################################################################
+    - name: Wait for Grafana pod to be ready
+      shell: |
+        kubectl wait --for=condition=ready pod -l app.kubernetes.io/name=grafana -n {{ monitoring_namespace }} --timeout=300s
+      register: grafana_ready
+      retries: 5
+      delay: 15
+      ignore_errors: yes
+
+    ####################################################################
+    # 🌐 8. Display access info
+    ####################################################################
+    - name: Show Grafana access details
+      debug:
+        msg:
+          - "✅ Grafana and Prometheus monitoring stack installed successfully!"
+          - "🌍 Access Grafana via:"
+          - "    http://<any-node-external-ip>:{{ grafana_node_port }}"
+          - "🔑 Username: admin"
+          - "🔑 Password: {{ grafana_password }}"
+          - "📊 Prometheus URL (for Grafana datasource): http://prometheus-operated.{{ monitoring_namespace }}.svc.cluster.local:9090"

@@ -9,9 +9,9 @@ import "github.com/a-h/templ"
 import templruntime "github.com/a-h/templ/runtime"
 
 import (
-	"messaging-app/frontend/backend/helpers/ctxHelpers"
-	"messaging-app/frontend/frontend/src/views/components/icons"
-	"messaging-app/frontend/frontend/src/views/components/layout"
+	"messaging-app/services/frontend/frontend/src/views/components/icons"
+	"messaging-app/services/frontend/frontend/src/views/components/layout"
+	"messaging-app/services/shared/helpers/ctxHelpers"
 )
 
 func UpdatePassword() templ.Component {
@@ -59,7 +59,7 @@ func UpdatePassword() templ.Component {
 					}()
 				}
 				ctx = templ.InitializeContext(ctx)
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<div id=\"reset-password-request-container\"><button hx-get=\"/private\" hx-target=\"body\" hx-push-url=\"true\" class=\"mb-10 flex gap-1.5 items-center text-grey-700 cursor-pointer\"><div class=\"h-5 w-5\">")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<div id=\"reset-password-request-container\"><button hx-get=\"/chats\" hx-target=\"body\" hx-push-url=\"true\" class=\"mb-10 flex gap-1.5 items-center text-grey-700 cursor-pointer\"><div class=\"h-5 w-5\">")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -280,7 +280,7 @@ func SuccessfullUpdatePassword() templ.Component {
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 17, "<button hx-get=\"/private\" hx-target=\"body\" hx-push-url=\"true\" class=\"bg-blue-600 w-full rounded-xl px-4 py-3 text-white cursor-pointer\">Go Home</button></div>")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 17, "<button hx-get=\"/chats\" hx-target=\"body\" hx-push-url=\"true\" class=\"bg-blue-600 w-full rounded-xl px-4 py-3 text-white cursor-pointer\">Go Home</button></div>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}

@@ -3,18 +3,19 @@ package middleware
 import (
 	// "net/http"
 	//
-	// "messaging-app/messaging/backend/helpers/cookie"
-	// "messaging-app/messaging/backend/helpers/ctxHelpers"
-	// "messaging-app/messaging/backend/helpers/token"
-	// "messaging-app/messaging/backend/repository"
+	// "messaging-app/services/messaging/backend/helpers/cookie"
+	// "messaging-app/services/messaging/backend/helpers/ctxHelpers"
+	// "messaging-app/services/messaging/backend/helpers/token"
+	// "messaging-app/services/messaging/backend/repository"
 
 	"context"
 	"fmt"
-	"messaging-app/auth/backend/repository"
-	"messaging-app/auth/backend/service"
-	"messaging-app/gateway/backend/helpers/cookie"
 	"net/http"
 	"time"
+
+	"messaging-app/services/shared/dto"
+	"messaging-app/services/shared/helpers/cookie"
+	"messaging-app/services/shared/service"
 
 	"github.com/gin-gonic/gin"
 )
@@ -22,12 +23,12 @@ import (
 func CheckAuth(tokenService *service.TokenService, authProxy http.Handler) gin.HandlerFunc {
 	return func(ctx *gin.Context) {
 
-		accessCookieString, err := ctx.Cookie(repository.ACCESS_COOKIE.Type)
+		accessCookieString, err := ctx.Cookie(dto.ACCESS_COOKIE.Type)
 
 		// Case: We have no access cookie, so we check refresh cookie and generate new access token/cookie
 		if err != nil || accessCookieString == "" {
 			// check refresh token
-			refreshCookieString, err := ctx.Cookie(repository.REFRESH_COOKIE.Type)
+			refreshCookieString, err := ctx.Cookie(dto.REFRESH_COOKIE.Type)
 			if err != nil || refreshCookieString == "" {
 				ctx.Redirect(http.StatusFound, "/auth/login")
 				ctx.Abort()
@@ -54,7 +55,7 @@ func CheckAuth(tokenService *service.TokenService, authProxy http.Handler) gin.H
 		// If there's something wrong with it, it has been tinkered with most likely so no new one
 		isValid, _, err := verifyAccessToken(ctx.Request.Context(), accessCookieString, tokenService)
 		if !isValid || err != nil {
-			cookie.DeleteCookie(ctx, repository.ACCESS_COOKIE.Type)
+			cookie.DeleteCookie(ctx, dto.ACCESS_COOKIE.Type)
 			ctx.Redirect(http.StatusFound, "/auth/login")
 			ctx.Abort()
 			return
@@ -63,10 +64,10 @@ func CheckAuth(tokenService *service.TokenService, authProxy http.Handler) gin.H
 	}
 }
 
-func verifyAccessToken(ctx context.Context, accessTokenString string, tokenService *service.TokenService) (bool, service.UserInfo, error) {
+func verifyAccessToken(ctx context.Context, accessTokenString string, tokenService *service.TokenService) (bool, dto.UserDTO, error) {
 	accessToken, err := tokenService.ParseUserInfoJWT(accessTokenString)
 	if err != nil {
-		return false, service.UserInfo{}, err
+		return false, dto.UserDTO{}, err
 	}
 
 	isValid := accessToken.VerifyExpiresAt(time.Now(), true)

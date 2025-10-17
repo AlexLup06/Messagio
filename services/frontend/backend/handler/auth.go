@@ -3,10 +3,11 @@ package handler
 import (
 	"net/http"
 
-	"messaging-app/frontend/backend/helpers/ctxHelpers"
-	"messaging-app/frontend/frontend/src/views/auth"
+	"messaging-app/services/frontend/backend/helpers/cookie"
+	"messaging-app/services/frontend/backend/helpers/ctxHelpers"
+	"messaging-app/services/frontend/frontend/src/views/auth"
 
-	"messaging-app/frontend/backend/helpers/render"
+	"messaging-app/services/frontend/backend/helpers/render"
 
 	"github.com/gin-gonic/gin"
 )
@@ -34,18 +35,18 @@ func (h *AuthHandler) Routes() {
 }
 
 func (h *AuthHandler) loginGET(ctx *gin.Context) {
-	weekLoggedIn := ctxHelpers.IsWeekLoggedInCtx(ctx.Request.Context())
-	if weekLoggedIn {
-		ctx.Redirect(http.StatusFound, "/private")
+	loggedIn := cookie.HasAuthCookies(ctx)
+	if loggedIn {
+		ctx.Redirect(http.StatusFound, "/chats")
 		return
 	}
 	render.Render(ctx, 200, auth.Login())
 }
 
 func (h *AuthHandler) signupGET(ctx *gin.Context) {
-	weekLoggedIn := ctxHelpers.IsWeekLoggedInCtx(ctx.Request.Context())
-	if weekLoggedIn {
-		ctx.Redirect(http.StatusFound, "/private")
+	loggedIn := cookie.HasAuthCookies(ctx)
+	if loggedIn {
+		ctx.Redirect(http.StatusFound, "/chats")
 		return
 	}
 	render.Render(ctx, 200, auth.Signup())
@@ -53,7 +54,6 @@ func (h *AuthHandler) signupGET(ctx *gin.Context) {
 
 func (h *AuthHandler) successfullSignupGET(ctx *gin.Context) {
 	render.Render(ctx, 200, auth.SuccessfullSignup())
-	return
 }
 
 func (h *AuthHandler) updatePasswordGET(ctx *gin.Context) {
@@ -64,10 +64,8 @@ func (h *AuthHandler) updatePasswordGET(ctx *gin.Context) {
 	}
 	ctxHelpers.SetKV(ctx, "email", email)
 	render.Render(ctx, 200, auth.UpdatePassword())
-	return
 }
 
 func (h *AuthHandler) successfullUpdatePasswordGET(ctx *gin.Context) {
 	render.Render(ctx, 200, auth.SuccessfullUpdatePassword())
-	return
 }

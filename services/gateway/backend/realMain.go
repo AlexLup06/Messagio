@@ -7,9 +7,9 @@ import (
 	"net/http/httputil"
 	"net/url"
 
-	"messaging-app/auth/backend/service"
-	"messaging-app/gateway/backend/config"
-	"messaging-app/gateway/backend/middleware"
+	"messaging-app/services/gateway/backend/config"
+	"messaging-app/services/gateway/backend/middleware"
+	"messaging-app/services/shared/service"
 
 	"github.com/gin-gonic/gin"
 	"github.com/sethvargo/go-envconfig"
@@ -29,7 +29,6 @@ func RealMain() error {
 
 	// ========= Reverse Proxies =========
 	authProxy := newProxy("http://auth:8080")
-	messagingProxy := newProxy("http://messaging:8080")
 	frontendProxy := newProxy("http://frontend:8080")
 
 	// ========= Middleware ========
@@ -42,6 +41,9 @@ func RealMain() error {
 	router.Any("/api/auth/private/refresh", func(c *gin.Context) {
 		c.AbortWithStatus(http.StatusNotFound)
 	})
+	router.Any("/api/auth/private/userInfo", func(c *gin.Context) {
+		c.AbortWithStatus(http.StatusNotFound)
+	})
 
 	// Protected auth routes
 	router.Any("/api/auth/private/updatePassword", checkAuthMiddleware, gin.WrapH(authProxy))
@@ -52,7 +54,7 @@ func RealMain() error {
 
 	// --- Messaging API ---
 	// All messaging routes require auth
-	router.Any("/api/messaging/*path", checkAuthMiddleware, gin.WrapH(messagingProxy))
+	// router.Any("/api/messaging/*path", checkAuthMiddleware, gin.WrapH(messagingProxy))
 
 	// --- Frontend ---
 	// Root path (no auth)
@@ -63,7 +65,7 @@ func RealMain() error {
 	router.GET("/auth/*path", gin.WrapH(frontendProxy))
 	router.GET("/static/*path", gin.WrapH(frontendProxy))
 
-	// Everything else → frontend behind auth
+	// Everything else → frontend behind auth; tihs also includes messaging which frontend calls as an API
 	router.NoRoute(checkAuthMiddleware, gin.WrapH(frontendProxy))
 
 	if err := router.Run(":8080"); err != nil {

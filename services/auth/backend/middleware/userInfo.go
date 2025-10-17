@@ -1,9 +1,9 @@
 package middleware
 
 import (
-	"messaging-app/auth/backend/helpers/ctxHelpers"
-	"messaging-app/auth/backend/repository"
-	"messaging-app/auth/backend/service"
+	"messaging-app/services/auth/backend/service"
+	"messaging-app/services/frontend/backend/helpers/ctxHelpers"
+	"messaging-app/services/shared/dto"
 
 	"github.com/gin-gonic/gin"
 )
@@ -11,7 +11,7 @@ import (
 // TODO: make more efficient with just cookie?
 func SetUserInfo(sessionService *service.SessionService) gin.HandlerFunc {
 	return func(ctx *gin.Context) {
-		accessCookieString, err := ctx.Cookie(repository.ACCESS_COOKIE.Type)
+		accessCookieString, err := ctx.Cookie(dto.ACCESS_COOKIE.Type)
 		if err != nil || accessCookieString == "" {
 			ctx.Next()
 			return
