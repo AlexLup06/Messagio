@@ -40,10 +40,11 @@ func RealMain() error {
 	messageDb := db.NewMessageDb()
 	participantDb := db.NewParticipantDb()
 	conversationDb := db.NewConversationDb()
+	readStateDb := db.NewReadStateDb()
 
 	// services
-	conversationService := service.NewConversationService(conversationDb, participantDb)
-	messageService := service.NewMessageService(messageDb, participantDb, conversationDb)
+	conversationService := service.NewConversationService(conversationDb, participantDb, readStateDb)
+	messageService := service.NewMessageService(messageDb, participantDb, conversationDb, readStateDb)
 	participantService := service.NewParticipantService(participantDb, conversationDb)
 
 	// handlers
@@ -57,7 +58,7 @@ func RealMain() error {
 	messagingHandler.Routes(dbHandleMiddleware)
 
 	go func() {
-		if err := grpc.RunGRPCServer(messageService, conversationService); err != nil {
+		if err := grpc.RunGRPCServer(messageService, conversationService, contextDb); err != nil {
 			log.Fatalf("failed to run gRPC server: %v", err)
 		}
 	}()

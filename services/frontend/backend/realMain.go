@@ -11,6 +11,7 @@ import (
 	"messaging-app/services/frontend/backend/grpc"
 	"messaging-app/services/frontend/backend/handler"
 	"messaging-app/services/frontend/backend/middleware"
+	sharedService "messaging-app/services/shared/service"
 
 	"github.com/gin-gonic/gin"
 )
@@ -32,20 +33,30 @@ func RealMain() error {
 	}
 	defer grpcConn.Close()
 
+	authClient, grpcConn, err := grpc.NewAuthClient()
+	if err != nil {
+		log.Fatalf("failed to connect to messaging gRPC server: %v", err)
+	}
+	defer grpcConn.Close()
+
 	// handlers
 	router := gin.Default()
 	staticHandler := handler.NewStaticHandler(router)
 	homeHandler := handler.NewHomeHandler(router)
-	messagingHandler := handler.NewMessagingHandler(router, messagingClient)
+	messagingHandler := handler.NewMessagingHandler(router, messagingClient, authClient)
 	authHandler := handler.NewAuthHandler(router)
 
 	// static
 	staticHandler.Routes(cfg.DevMode)
 
+	// service
+	tokenService := sharedService.NewTokenService([]byte(cfg.JWTKey))
+
 	// middleware
 	checkHTMXMiddleware := middleware.CheckHTMXRequest()
+	setUserInfoMiddleware := middleware.SetUserInfo(tokenService)
 
-	router.Use(checkHTMXMiddleware)
+	router.Use(checkHTMXMiddleware, setUserInfoMiddleware)
 
 	// Routes
 	homeHandler.Routes()

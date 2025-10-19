@@ -66,3 +66,11 @@ func EncodeToCookieValue[T any](v T) (string, error) {
 	}
 	return base64.StdEncoding.EncodeToString(jsonStr), nil
 }
+
+func HasAuthCookies(c *gin.Context) bool {
+	_, accessErr := c.Cookie("access_cookie")
+	_, refreshErr := c.Cookie("refresh_cookie")
+
+	// true if at least one cookie exists
+	return accessErr == nil || refreshErr == nil
+}

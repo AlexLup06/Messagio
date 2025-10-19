@@ -63,6 +63,22 @@ func (u *UserService) GetUserById(ctx context.Context, userId string) (domain.Us
 	return user, nil
 }
 
+func (u *UserService) GetUserByUsername(ctx context.Context, userId string) (domain.User, error) {
+	user, err := u.userStorage.GetUserByUsername(ctx, userId)
+	if err != nil {
+		return domain.User{}, err
+	}
+	return user, nil
+}
+
+func (u *UserService) GetUsersByIds(ctx context.Context, userIds []string) ([]domain.User, error) {
+	users, err := u.userStorage.GetUsersByIds(ctx, userIds)
+	if err != nil {
+		return []domain.User{}, err
+	}
+	return users, nil
+}
+
 func (u *UserService) UpdateUserEmail(ctx context.Context, userId, email string) error {
 	err := u.userStorage.UpdateUserEmail(ctx, userId, email)
 	if err != nil {

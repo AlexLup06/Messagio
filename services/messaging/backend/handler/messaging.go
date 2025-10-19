@@ -7,7 +7,6 @@ import (
 	"messaging-app/services/shared/dto"
 
 	"github.com/gin-gonic/gin"
-	"github.com/google/uuid"
 )
 
 type MessagingHandler struct {
@@ -45,7 +44,6 @@ func (h *MessagingHandler) Routes(dbHandleMiddleware gin.HandlerFunc) {
 
 	api.POST("/messages", h.sendMessage)
 	api.GET("/messages/:conversationId", h.getMessages)
-	api.PUT("/messages/:messageId/delivered", h.markDelivered)
 }
 
 // --- HANDLER IMPLEMENTATIONS ---
@@ -69,11 +67,7 @@ func (h *MessagingHandler) createConversation(ctx *gin.Context) {
 
 // GetUserConversations
 func (h *MessagingHandler) getUserConversations(ctx *gin.Context) {
-	userID, err := uuid.Parse(ctx.Param("userId"))
-	if err != nil {
-		ctx.JSON(http.StatusBadRequest, gin.H{"error": "invalid user id"})
-		return
-	}
+	userID := ctx.Param("userId")
 
 	convos, err := h.conversationService.GetUserConversations(ctx, userID)
 	if err != nil {
@@ -86,11 +80,7 @@ func (h *MessagingHandler) getUserConversations(ctx *gin.Context) {
 
 // GetConversationDetails (messages + participants)
 func (h *MessagingHandler) getConversationDetails(ctx *gin.Context) {
-	convoID, err := uuid.Parse(ctx.Param("conversationId"))
-	if err != nil {
-		ctx.JSON(http.StatusBadRequest, gin.H{"error": "invalid conversation id"})
-		return
-	}
+	convoID := ctx.Param("conversationId")
 
 	convo, err := h.conversationService.GetConversationByID(ctx, convoID)
 	if err != nil {
@@ -103,21 +93,17 @@ func (h *MessagingHandler) getConversationDetails(ctx *gin.Context) {
 
 // Add participant to conversation
 func (h *MessagingHandler) addParticipant(ctx *gin.Context) {
-	convoID, err := uuid.Parse(ctx.Param("conversationId"))
-	if err != nil {
-		ctx.JSON(http.StatusBadRequest, gin.H{"error": "invalid conversation id"})
-		return
-	}
+	convoID := ctx.Param("conversationId")
 
 	var body struct {
-		UserID uuid.UUID `json:"user_id"`
+		UserID string `json:"user_id"`
 	}
 	if err := ctx.ShouldBindJSON(&body); err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
-	err = h.participantService.AddUserToConversation(ctx, convoID, body.UserID)
+	err := h.participantService.AddUserToConversation(ctx, convoID, body.UserID)
 	if err != nil {
 		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
@@ -128,18 +114,11 @@ func (h *MessagingHandler) addParticipant(ctx *gin.Context) {
 
 // Remove participant
 func (h *MessagingHandler) removeParticipant(ctx *gin.Context) {
-	convoID, err := uuid.Parse(ctx.Param("conversationId"))
-	if err != nil {
-		ctx.JSON(http.StatusBadRequest, gin.H{"error": "invalid conversation id"})
-		return
-	}
-	userID, err := uuid.Parse(ctx.Param("userId"))
-	if err != nil {
-		ctx.JSON(http.StatusBadRequest, gin.H{"error": "invalid user id"})
-		return
-	}
+	convoID := ctx.Param("conversationId")
 
-	err = h.participantService.RemoveUserFromConversation(ctx, convoID, userID)
+	userID := ctx.Param("userId")
+
+	err := h.participantService.RemoveUserFromConversation(ctx, convoID, userID)
 	if err != nil {
 		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
@@ -167,34 +146,14 @@ func (h *MessagingHandler) sendMessage(ctx *gin.Context) {
 
 // Get messages
 func (h *MessagingHandler) getMessages(ctx *gin.Context) {
-	convoID, err := uuid.Parse(ctx.Param("conversationId"))
-	if err != nil {
-		ctx.JSON(http.StatusBadRequest, gin.H{"error": "invalid conversation id"})
-		return
-	}
+	convoID := ctx.Param("conversationId")
+	userId := ctx.Param("userId")
 
-	msgs, err := h.messageService.GetMessages(ctx, convoID)
+	msgs, _, err := h.messageService.GetMessages(ctx, convoID, userId)
 	if err != nil {
 		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}
 
 	ctx.JSON(http.StatusOK, msgs)
-}
-
-// Mark message delivered
-func (h *MessagingHandler) markDelivered(ctx *gin.Context) {
-	messageID, err := uuid.Parse(ctx.Param("messageId"))
-	if err != nil {
-		ctx.JSON(http.StatusBadRequest, gin.H{"error": "invalid message id"})
-		return
-	}
-
-	err = h.messageService.MarkDelivered(ctx, messageID)
-	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
-		return
-	}
-
-	ctx.Status(http.StatusNoContent)
 }

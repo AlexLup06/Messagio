@@ -6,8 +6,6 @@ import (
 	"messaging-app/services/messaging/backend/domain"
 	"messaging-app/services/messaging/backend/repository"
 	customErrors "messaging-app/services/shared/helpers/errors"
-
-	"github.com/google/uuid"
 )
 
 type participantDb struct{}
@@ -40,7 +38,7 @@ func (p *participantDb) AddParticipant(ctx context.Context, participant domain.P
 	return nil
 }
 
-func (p *participantDb) GetParticipants(ctx context.Context, conversationID uuid.UUID) ([]domain.Participant, error) {
+func (p *participantDb) GetParticipants(ctx context.Context, conversationID string) ([]domain.Participant, error) {
 	db, err := getContextDb(ctx)
 	if err != nil {
 		return nil, err
@@ -55,7 +53,7 @@ func (p *participantDb) GetParticipants(ctx context.Context, conversationID uuid
 	return participants, nil
 }
 
-func (p *participantDb) RemoveParticipant(ctx context.Context, conversationID, userID uuid.UUID) error {
+func (p *participantDb) RemoveParticipant(ctx context.Context, conversationID, userID string) error {
 	db, err := getContextDb(ctx)
 	if err != nil {
 		return err

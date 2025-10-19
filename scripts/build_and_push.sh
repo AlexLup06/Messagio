@@ -23,6 +23,13 @@ fi
 docker buildx inspect default >/dev/null 2>&1 || docker buildx create --use
 
 for service_path in "$SERVICES_DIR"/*; do
+
+  # skip shared directory
+  if [ "$(basename "$service_path")" = "shared" ]; then
+    echo "Skipping shared directory..."
+    continue
+  fi
+  
   if [ -d "$service_path" ]; then
     service_name=$(basename "$service_path")
     echo "Building service: $service_name"

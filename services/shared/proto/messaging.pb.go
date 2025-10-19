@@ -98,12 +98,14 @@ func (x *Message) GetCreatedAt() string {
 }
 
 type Conversation struct {
-	state          protoimpl.MessageState `protogen:"open.v1"`
-	Id             string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	Name           string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
-	ParticipantIds []string               `protobuf:"bytes,3,rep,name=participant_ids,json=participantIds,proto3" json:"participant_ids,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	state              protoimpl.MessageState `protogen:"open.v1"`
+	Id                 string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	Name               string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	ParticipantUserIds []string               `protobuf:"bytes,3,rep,name=participant_user_ids,json=participantUserIds,proto3" json:"participant_user_ids,omitempty"`
+	HasUnreadMessages  bool                   `protobuf:"varint,4,opt,name=has_unread_messages,json=hasUnreadMessages,proto3" json:"has_unread_messages,omitempty"`
+	IsGroup            bool                   `protobuf:"varint,5,opt,name=is_group,json=isGroup,proto3" json:"is_group,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
 }
 
 func (x *Conversation) Reset() {
@@ -150,99 +152,25 @@ func (x *Conversation) GetName() string {
 	return ""
 }
 
-func (x *Conversation) GetParticipantIds() []string {
+func (x *Conversation) GetParticipantUserIds() []string {
 	if x != nil {
-		return x.ParticipantIds
+		return x.ParticipantUserIds
 	}
 	return nil
 }
 
-type GetMessagesRequest struct {
-	state          protoimpl.MessageState `protogen:"open.v1"`
-	ConversationId string                 `protobuf:"bytes,1,opt,name=conversation_id,json=conversationId,proto3" json:"conversation_id,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
-}
-
-func (x *GetMessagesRequest) Reset() {
-	*x = GetMessagesRequest{}
-	mi := &file_proto_messaging_proto_msgTypes[2]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *GetMessagesRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*GetMessagesRequest) ProtoMessage() {}
-
-func (x *GetMessagesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_messaging_proto_msgTypes[2]
+func (x *Conversation) GetHasUnreadMessages() bool {
 	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
+		return x.HasUnreadMessages
 	}
-	return mi.MessageOf(x)
+	return false
 }
 
-// Deprecated: Use GetMessagesRequest.ProtoReflect.Descriptor instead.
-func (*GetMessagesRequest) Descriptor() ([]byte, []int) {
-	return file_proto_messaging_proto_rawDescGZIP(), []int{2}
-}
-
-func (x *GetMessagesRequest) GetConversationId() string {
+func (x *Conversation) GetIsGroup() bool {
 	if x != nil {
-		return x.ConversationId
+		return x.IsGroup
 	}
-	return ""
-}
-
-type GetMessagesResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Messages      []*Message             `protobuf:"bytes,1,rep,name=messages,proto3" json:"messages,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *GetMessagesResponse) Reset() {
-	*x = GetMessagesResponse{}
-	mi := &file_proto_messaging_proto_msgTypes[3]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *GetMessagesResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*GetMessagesResponse) ProtoMessage() {}
-
-func (x *GetMessagesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_messaging_proto_msgTypes[3]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use GetMessagesResponse.ProtoReflect.Descriptor instead.
-func (*GetMessagesResponse) Descriptor() ([]byte, []int) {
-	return file_proto_messaging_proto_rawDescGZIP(), []int{3}
-}
-
-func (x *GetMessagesResponse) GetMessages() []*Message {
-	if x != nil {
-		return x.Messages
-	}
-	return nil
+	return false
 }
 
 type SendMessageRequest struct {
@@ -256,7 +184,7 @@ type SendMessageRequest struct {
 
 func (x *SendMessageRequest) Reset() {
 	*x = SendMessageRequest{}
-	mi := &file_proto_messaging_proto_msgTypes[4]
+	mi := &file_proto_messaging_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -268,7 +196,7 @@ func (x *SendMessageRequest) String() string {
 func (*SendMessageRequest) ProtoMessage() {}
 
 func (x *SendMessageRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_messaging_proto_msgTypes[4]
+	mi := &file_proto_messaging_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -281,7 +209,7 @@ func (x *SendMessageRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SendMessageRequest.ProtoReflect.Descriptor instead.
 func (*SendMessageRequest) Descriptor() ([]byte, []int) {
-	return file_proto_messaging_proto_rawDescGZIP(), []int{4}
+	return file_proto_messaging_proto_rawDescGZIP(), []int{2}
 }
 
 func (x *SendMessageRequest) GetConversationId() string {
@@ -314,7 +242,7 @@ type SendMessageResponse struct {
 
 func (x *SendMessageResponse) Reset() {
 	*x = SendMessageResponse{}
-	mi := &file_proto_messaging_proto_msgTypes[5]
+	mi := &file_proto_messaging_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -326,7 +254,7 @@ func (x *SendMessageResponse) String() string {
 func (*SendMessageResponse) ProtoMessage() {}
 
 func (x *SendMessageResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_messaging_proto_msgTypes[5]
+	mi := &file_proto_messaging_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -339,7 +267,7 @@ func (x *SendMessageResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SendMessageResponse.ProtoReflect.Descriptor instead.
 func (*SendMessageResponse) Descriptor() ([]byte, []int) {
-	return file_proto_messaging_proto_rawDescGZIP(), []int{5}
+	return file_proto_messaging_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *SendMessageResponse) GetMessage() *Message {
@@ -358,7 +286,7 @@ type GetUserConversationsRequest struct {
 
 func (x *GetUserConversationsRequest) Reset() {
 	*x = GetUserConversationsRequest{}
-	mi := &file_proto_messaging_proto_msgTypes[6]
+	mi := &file_proto_messaging_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -370,7 +298,7 @@ func (x *GetUserConversationsRequest) String() string {
 func (*GetUserConversationsRequest) ProtoMessage() {}
 
 func (x *GetUserConversationsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_messaging_proto_msgTypes[6]
+	mi := &file_proto_messaging_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -383,7 +311,7 @@ func (x *GetUserConversationsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetUserConversationsRequest.ProtoReflect.Descriptor instead.
 func (*GetUserConversationsRequest) Descriptor() ([]byte, []int) {
-	return file_proto_messaging_proto_rawDescGZIP(), []int{6}
+	return file_proto_messaging_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *GetUserConversationsRequest) GetUserId() string {
@@ -402,7 +330,7 @@ type GetUserConversationsResponse struct {
 
 func (x *GetUserConversationsResponse) Reset() {
 	*x = GetUserConversationsResponse{}
-	mi := &file_proto_messaging_proto_msgTypes[7]
+	mi := &file_proto_messaging_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -414,7 +342,7 @@ func (x *GetUserConversationsResponse) String() string {
 func (*GetUserConversationsResponse) ProtoMessage() {}
 
 func (x *GetUserConversationsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_messaging_proto_msgTypes[7]
+	mi := &file_proto_messaging_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -427,12 +355,428 @@ func (x *GetUserConversationsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetUserConversationsResponse.ProtoReflect.Descriptor instead.
 func (*GetUserConversationsResponse) Descriptor() ([]byte, []int) {
-	return file_proto_messaging_proto_rawDescGZIP(), []int{7}
+	return file_proto_messaging_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *GetUserConversationsResponse) GetConversations() []*Conversation {
 	if x != nil {
 		return x.Conversations
+	}
+	return nil
+}
+
+type CreateConversationRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	UserIds       []string               `protobuf:"bytes,1,rep,name=user_ids,json=userIds,proto3" json:"user_ids,omitempty"`
+	Name          string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CreateConversationRequest) Reset() {
+	*x = CreateConversationRequest{}
+	mi := &file_proto_messaging_proto_msgTypes[6]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreateConversationRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreateConversationRequest) ProtoMessage() {}
+
+func (x *CreateConversationRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_messaging_proto_msgTypes[6]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreateConversationRequest.ProtoReflect.Descriptor instead.
+func (*CreateConversationRequest) Descriptor() ([]byte, []int) {
+	return file_proto_messaging_proto_rawDescGZIP(), []int{6}
+}
+
+func (x *CreateConversationRequest) GetUserIds() []string {
+	if x != nil {
+		return x.UserIds
+	}
+	return nil
+}
+
+func (x *CreateConversationRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+type CreateConversationResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Conversation  *Conversation          `protobuf:"bytes,1,opt,name=conversation,proto3" json:"conversation,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CreateConversationResponse) Reset() {
+	*x = CreateConversationResponse{}
+	mi := &file_proto_messaging_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreateConversationResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreateConversationResponse) ProtoMessage() {}
+
+func (x *CreateConversationResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_messaging_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreateConversationResponse.ProtoReflect.Descriptor instead.
+func (*CreateConversationResponse) Descriptor() ([]byte, []int) {
+	return file_proto_messaging_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *CreateConversationResponse) GetConversation() *Conversation {
+	if x != nil {
+		return x.Conversation
+	}
+	return nil
+}
+
+type GetActiveConversationRequest struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	ConversationId string                 `protobuf:"bytes,1,opt,name=conversation_id,json=conversationId,proto3" json:"conversation_id,omitempty"`
+	UserId         string                 `protobuf:"bytes,2,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *GetActiveConversationRequest) Reset() {
+	*x = GetActiveConversationRequest{}
+	mi := &file_proto_messaging_proto_msgTypes[8]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetActiveConversationRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetActiveConversationRequest) ProtoMessage() {}
+
+func (x *GetActiveConversationRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_messaging_proto_msgTypes[8]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetActiveConversationRequest.ProtoReflect.Descriptor instead.
+func (*GetActiveConversationRequest) Descriptor() ([]byte, []int) {
+	return file_proto_messaging_proto_rawDescGZIP(), []int{8}
+}
+
+func (x *GetActiveConversationRequest) GetConversationId() string {
+	if x != nil {
+		return x.ConversationId
+	}
+	return ""
+}
+
+func (x *GetActiveConversationRequest) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+type GetActiveConversationResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Conversation  *Conversation          `protobuf:"bytes,1,opt,name=conversation,proto3" json:"conversation,omitempty"`
+	Messages      []*Message             `protobuf:"bytes,2,rep,name=messages,proto3" json:"messages,omitempty"`
+	LastRead      string                 `protobuf:"bytes,3,opt,name=last_read,json=lastRead,proto3" json:"last_read,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetActiveConversationResponse) Reset() {
+	*x = GetActiveConversationResponse{}
+	mi := &file_proto_messaging_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetActiveConversationResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetActiveConversationResponse) ProtoMessage() {}
+
+func (x *GetActiveConversationResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_messaging_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetActiveConversationResponse.ProtoReflect.Descriptor instead.
+func (*GetActiveConversationResponse) Descriptor() ([]byte, []int) {
+	return file_proto_messaging_proto_rawDescGZIP(), []int{9}
+}
+
+func (x *GetActiveConversationResponse) GetConversation() *Conversation {
+	if x != nil {
+		return x.Conversation
+	}
+	return nil
+}
+
+func (x *GetActiveConversationResponse) GetMessages() []*Message {
+	if x != nil {
+		return x.Messages
+	}
+	return nil
+}
+
+func (x *GetActiveConversationResponse) GetLastRead() string {
+	if x != nil {
+		return x.LastRead
+	}
+	return ""
+}
+
+type GetConversationNameRequest struct {
+	state            protoimpl.MessageState `protogen:"open.v1"`
+	ConversationId   string                 `protobuf:"bytes,1,opt,name=conversation_id,json=conversationId,proto3" json:"conversation_id,omitempty"`
+	RequestingUserId string                 `protobuf:"bytes,2,opt,name=requesting_user_id,json=requestingUserId,proto3" json:"requesting_user_id,omitempty"` // needed to figure out who the "other" user is in 1:1 chats
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
+}
+
+func (x *GetConversationNameRequest) Reset() {
+	*x = GetConversationNameRequest{}
+	mi := &file_proto_messaging_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetConversationNameRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetConversationNameRequest) ProtoMessage() {}
+
+func (x *GetConversationNameRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_messaging_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetConversationNameRequest.ProtoReflect.Descriptor instead.
+func (*GetConversationNameRequest) Descriptor() ([]byte, []int) {
+	return file_proto_messaging_proto_rawDescGZIP(), []int{10}
+}
+
+func (x *GetConversationNameRequest) GetConversationId() string {
+	if x != nil {
+		return x.ConversationId
+	}
+	return ""
+}
+
+func (x *GetConversationNameRequest) GetRequestingUserId() string {
+	if x != nil {
+		return x.RequestingUserId
+	}
+	return ""
+}
+
+type GetConversationNameResponse struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	ConversationId string                 `protobuf:"bytes,1,opt,name=conversation_id,json=conversationId,proto3" json:"conversation_id,omitempty"`
+	Name           string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"` // group name or username of the other participant
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *GetConversationNameResponse) Reset() {
+	*x = GetConversationNameResponse{}
+	mi := &file_proto_messaging_proto_msgTypes[11]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetConversationNameResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetConversationNameResponse) ProtoMessage() {}
+
+func (x *GetConversationNameResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_messaging_proto_msgTypes[11]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetConversationNameResponse.ProtoReflect.Descriptor instead.
+func (*GetConversationNameResponse) Descriptor() ([]byte, []int) {
+	return file_proto_messaging_proto_rawDescGZIP(), []int{11}
+}
+
+func (x *GetConversationNameResponse) GetConversationId() string {
+	if x != nil {
+		return x.ConversationId
+	}
+	return ""
+}
+
+func (x *GetConversationNameResponse) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+type GetNewMessagesRequest struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	ConversationId string                 `protobuf:"bytes,1,opt,name=conversation_id,json=conversationId,proto3" json:"conversation_id,omitempty"`
+	LastMessageId  string                 `protobuf:"bytes,2,opt,name=last_message_id,json=lastMessageId,proto3" json:"last_message_id,omitempty"`
+	UserId         string                 `protobuf:"bytes,3,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *GetNewMessagesRequest) Reset() {
+	*x = GetNewMessagesRequest{}
+	mi := &file_proto_messaging_proto_msgTypes[12]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetNewMessagesRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetNewMessagesRequest) ProtoMessage() {}
+
+func (x *GetNewMessagesRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_messaging_proto_msgTypes[12]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetNewMessagesRequest.ProtoReflect.Descriptor instead.
+func (*GetNewMessagesRequest) Descriptor() ([]byte, []int) {
+	return file_proto_messaging_proto_rawDescGZIP(), []int{12}
+}
+
+func (x *GetNewMessagesRequest) GetConversationId() string {
+	if x != nil {
+		return x.ConversationId
+	}
+	return ""
+}
+
+func (x *GetNewMessagesRequest) GetLastMessageId() string {
+	if x != nil {
+		return x.LastMessageId
+	}
+	return ""
+}
+
+func (x *GetNewMessagesRequest) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+type GetNewMessagesResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Messages      []*Message             `protobuf:"bytes,1,rep,name=messages,proto3" json:"messages,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetNewMessagesResponse) Reset() {
+	*x = GetNewMessagesResponse{}
+	mi := &file_proto_messaging_proto_msgTypes[13]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetNewMessagesResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetNewMessagesResponse) ProtoMessage() {}
+
+func (x *GetNewMessagesResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_messaging_proto_msgTypes[13]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetNewMessagesResponse.ProtoReflect.Descriptor instead.
+func (*GetNewMessagesResponse) Descriptor() ([]byte, []int) {
+	return file_proto_messaging_proto_rawDescGZIP(), []int{13}
+}
+
+func (x *GetNewMessagesResponse) GetMessages() []*Message {
+	if x != nil {
+		return x.Messages
 	}
 	return nil
 }
@@ -448,15 +792,13 @@ const file_proto_messaging_proto_rawDesc = "" +
 	"\x0fconversation_id\x18\x03 \x01(\tR\x0econversationId\x12\x18\n" +
 	"\acontent\x18\x04 \x01(\tR\acontent\x12\x1d\n" +
 	"\n" +
-	"created_at\x18\x05 \x01(\tR\tcreatedAt\"[\n" +
+	"created_at\x18\x05 \x01(\tR\tcreatedAt\"\xaf\x01\n" +
 	"\fConversation\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
-	"\x04name\x18\x02 \x01(\tR\x04name\x12'\n" +
-	"\x0fparticipant_ids\x18\x03 \x03(\tR\x0eparticipantIds\"=\n" +
-	"\x12GetMessagesRequest\x12'\n" +
-	"\x0fconversation_id\x18\x01 \x01(\tR\x0econversationId\"H\n" +
-	"\x13GetMessagesResponse\x121\n" +
-	"\bmessages\x18\x01 \x03(\v2\x15.messaging.v1.MessageR\bmessages\"t\n" +
+	"\x04name\x18\x02 \x01(\tR\x04name\x120\n" +
+	"\x14participant_user_ids\x18\x03 \x03(\tR\x12participantUserIds\x12.\n" +
+	"\x13has_unread_messages\x18\x04 \x01(\bR\x11hasUnreadMessages\x12\x19\n" +
+	"\bis_group\x18\x05 \x01(\bR\aisGroup\"t\n" +
 	"\x12SendMessageRequest\x12'\n" +
 	"\x0fconversation_id\x18\x01 \x01(\tR\x0econversationId\x12\x1b\n" +
 	"\tsender_id\x18\x02 \x01(\tR\bsenderId\x12\x18\n" +
@@ -466,11 +808,38 @@ const file_proto_messaging_proto_rawDesc = "" +
 	"\x1bGetUserConversationsRequest\x12\x17\n" +
 	"\auser_id\x18\x01 \x01(\tR\x06userId\"`\n" +
 	"\x1cGetUserConversationsResponse\x12@\n" +
-	"\rconversations\x18\x01 \x03(\v2\x1a.messaging.v1.ConversationR\rconversations2\xa9\x02\n" +
+	"\rconversations\x18\x01 \x03(\v2\x1a.messaging.v1.ConversationR\rconversations\"J\n" +
+	"\x19CreateConversationRequest\x12\x19\n" +
+	"\buser_ids\x18\x01 \x03(\tR\auserIds\x12\x12\n" +
+	"\x04name\x18\x02 \x01(\tR\x04name\"\\\n" +
+	"\x1aCreateConversationResponse\x12>\n" +
+	"\fconversation\x18\x01 \x01(\v2\x1a.messaging.v1.ConversationR\fconversation\"`\n" +
+	"\x1cGetActiveConversationRequest\x12'\n" +
+	"\x0fconversation_id\x18\x01 \x01(\tR\x0econversationId\x12\x17\n" +
+	"\auser_id\x18\x02 \x01(\tR\x06userId\"\xaf\x01\n" +
+	"\x1dGetActiveConversationResponse\x12>\n" +
+	"\fconversation\x18\x01 \x01(\v2\x1a.messaging.v1.ConversationR\fconversation\x121\n" +
+	"\bmessages\x18\x02 \x03(\v2\x15.messaging.v1.MessageR\bmessages\x12\x1b\n" +
+	"\tlast_read\x18\x03 \x01(\tR\blastRead\"s\n" +
+	"\x1aGetConversationNameRequest\x12'\n" +
+	"\x0fconversation_id\x18\x01 \x01(\tR\x0econversationId\x12,\n" +
+	"\x12requesting_user_id\x18\x02 \x01(\tR\x10requestingUserId\"Z\n" +
+	"\x1bGetConversationNameResponse\x12'\n" +
+	"\x0fconversation_id\x18\x01 \x01(\tR\x0econversationId\x12\x12\n" +
+	"\x04name\x18\x02 \x01(\tR\x04name\"\x81\x01\n" +
+	"\x15GetNewMessagesRequest\x12'\n" +
+	"\x0fconversation_id\x18\x01 \x01(\tR\x0econversationId\x12&\n" +
+	"\x0flast_message_id\x18\x02 \x01(\tR\rlastMessageId\x12\x17\n" +
+	"\auser_id\x18\x03 \x01(\tR\x06userId\"K\n" +
+	"\x16GetNewMessagesResponse\x121\n" +
+	"\bmessages\x18\x01 \x03(\v2\x15.messaging.v1.MessageR\bmessages2\xf9\x04\n" +
 	"\x10MessagingService\x12R\n" +
-	"\vGetMessages\x12 .messaging.v1.GetMessagesRequest\x1a!.messaging.v1.GetMessagesResponse\x12R\n" +
 	"\vSendMessage\x12 .messaging.v1.SendMessageRequest\x1a!.messaging.v1.SendMessageResponse\x12m\n" +
-	"\x14GetUserConversations\x12).messaging.v1.GetUserConversationsRequest\x1a*.messaging.v1.GetUserConversationsResponseB\x0fZ\r./proto;protob\x06proto3"
+	"\x14GetUserConversations\x12).messaging.v1.GetUserConversationsRequest\x1a*.messaging.v1.GetUserConversationsResponse\x12g\n" +
+	"\x12CreateConversation\x12'.messaging.v1.CreateConversationRequest\x1a(.messaging.v1.CreateConversationResponse\x12p\n" +
+	"\x15GetActiveConversation\x12*.messaging.v1.GetActiveConversationRequest\x1a+.messaging.v1.GetActiveConversationResponse\x12j\n" +
+	"\x13GetConversationName\x12(.messaging.v1.GetConversationNameRequest\x1a).messaging.v1.GetConversationNameResponse\x12[\n" +
+	"\x0eGetNewMessages\x12#.messaging.v1.GetNewMessagesRequest\x1a$.messaging.v1.GetNewMessagesResponseB\x0fZ\r./proto;protob\x06proto3"
 
 var (
 	file_proto_messaging_proto_rawDescOnce sync.Once
@@ -484,32 +853,47 @@ func file_proto_messaging_proto_rawDescGZIP() []byte {
 	return file_proto_messaging_proto_rawDescData
 }
 
-var file_proto_messaging_proto_msgTypes = make([]protoimpl.MessageInfo, 8)
+var file_proto_messaging_proto_msgTypes = make([]protoimpl.MessageInfo, 14)
 var file_proto_messaging_proto_goTypes = []any{
-	(*Message)(nil),                      // 0: messaging.v1.Message
-	(*Conversation)(nil),                 // 1: messaging.v1.Conversation
-	(*GetMessagesRequest)(nil),           // 2: messaging.v1.GetMessagesRequest
-	(*GetMessagesResponse)(nil),          // 3: messaging.v1.GetMessagesResponse
-	(*SendMessageRequest)(nil),           // 4: messaging.v1.SendMessageRequest
-	(*SendMessageResponse)(nil),          // 5: messaging.v1.SendMessageResponse
-	(*GetUserConversationsRequest)(nil),  // 6: messaging.v1.GetUserConversationsRequest
-	(*GetUserConversationsResponse)(nil), // 7: messaging.v1.GetUserConversationsResponse
+	(*Message)(nil),                       // 0: messaging.v1.Message
+	(*Conversation)(nil),                  // 1: messaging.v1.Conversation
+	(*SendMessageRequest)(nil),            // 2: messaging.v1.SendMessageRequest
+	(*SendMessageResponse)(nil),           // 3: messaging.v1.SendMessageResponse
+	(*GetUserConversationsRequest)(nil),   // 4: messaging.v1.GetUserConversationsRequest
+	(*GetUserConversationsResponse)(nil),  // 5: messaging.v1.GetUserConversationsResponse
+	(*CreateConversationRequest)(nil),     // 6: messaging.v1.CreateConversationRequest
+	(*CreateConversationResponse)(nil),    // 7: messaging.v1.CreateConversationResponse
+	(*GetActiveConversationRequest)(nil),  // 8: messaging.v1.GetActiveConversationRequest
+	(*GetActiveConversationResponse)(nil), // 9: messaging.v1.GetActiveConversationResponse
+	(*GetConversationNameRequest)(nil),    // 10: messaging.v1.GetConversationNameRequest
+	(*GetConversationNameResponse)(nil),   // 11: messaging.v1.GetConversationNameResponse
+	(*GetNewMessagesRequest)(nil),         // 12: messaging.v1.GetNewMessagesRequest
+	(*GetNewMessagesResponse)(nil),        // 13: messaging.v1.GetNewMessagesResponse
 }
 var file_proto_messaging_proto_depIdxs = []int32{
-	0, // 0: messaging.v1.GetMessagesResponse.messages:type_name -> messaging.v1.Message
-	0, // 1: messaging.v1.SendMessageResponse.message:type_name -> messaging.v1.Message
-	1, // 2: messaging.v1.GetUserConversationsResponse.conversations:type_name -> messaging.v1.Conversation
-	2, // 3: messaging.v1.MessagingService.GetMessages:input_type -> messaging.v1.GetMessagesRequest
-	4, // 4: messaging.v1.MessagingService.SendMessage:input_type -> messaging.v1.SendMessageRequest
-	6, // 5: messaging.v1.MessagingService.GetUserConversations:input_type -> messaging.v1.GetUserConversationsRequest
-	3, // 6: messaging.v1.MessagingService.GetMessages:output_type -> messaging.v1.GetMessagesResponse
-	5, // 7: messaging.v1.MessagingService.SendMessage:output_type -> messaging.v1.SendMessageResponse
-	7, // 8: messaging.v1.MessagingService.GetUserConversations:output_type -> messaging.v1.GetUserConversationsResponse
-	6, // [6:9] is the sub-list for method output_type
-	3, // [3:6] is the sub-list for method input_type
-	3, // [3:3] is the sub-list for extension type_name
-	3, // [3:3] is the sub-list for extension extendee
-	0, // [0:3] is the sub-list for field type_name
+	0,  // 0: messaging.v1.SendMessageResponse.message:type_name -> messaging.v1.Message
+	1,  // 1: messaging.v1.GetUserConversationsResponse.conversations:type_name -> messaging.v1.Conversation
+	1,  // 2: messaging.v1.CreateConversationResponse.conversation:type_name -> messaging.v1.Conversation
+	1,  // 3: messaging.v1.GetActiveConversationResponse.conversation:type_name -> messaging.v1.Conversation
+	0,  // 4: messaging.v1.GetActiveConversationResponse.messages:type_name -> messaging.v1.Message
+	0,  // 5: messaging.v1.GetNewMessagesResponse.messages:type_name -> messaging.v1.Message
+	2,  // 6: messaging.v1.MessagingService.SendMessage:input_type -> messaging.v1.SendMessageRequest
+	4,  // 7: messaging.v1.MessagingService.GetUserConversations:input_type -> messaging.v1.GetUserConversationsRequest
+	6,  // 8: messaging.v1.MessagingService.CreateConversation:input_type -> messaging.v1.CreateConversationRequest
+	8,  // 9: messaging.v1.MessagingService.GetActiveConversation:input_type -> messaging.v1.GetActiveConversationRequest
+	10, // 10: messaging.v1.MessagingService.GetConversationName:input_type -> messaging.v1.GetConversationNameRequest
+	12, // 11: messaging.v1.MessagingService.GetNewMessages:input_type -> messaging.v1.GetNewMessagesRequest
+	3,  // 12: messaging.v1.MessagingService.SendMessage:output_type -> messaging.v1.SendMessageResponse
+	5,  // 13: messaging.v1.MessagingService.GetUserConversations:output_type -> messaging.v1.GetUserConversationsResponse
+	7,  // 14: messaging.v1.MessagingService.CreateConversation:output_type -> messaging.v1.CreateConversationResponse
+	9,  // 15: messaging.v1.MessagingService.GetActiveConversation:output_type -> messaging.v1.GetActiveConversationResponse
+	11, // 16: messaging.v1.MessagingService.GetConversationName:output_type -> messaging.v1.GetConversationNameResponse
+	13, // 17: messaging.v1.MessagingService.GetNewMessages:output_type -> messaging.v1.GetNewMessagesResponse
+	12, // [12:18] is the sub-list for method output_type
+	6,  // [6:12] is the sub-list for method input_type
+	6,  // [6:6] is the sub-list for extension type_name
+	6,  // [6:6] is the sub-list for extension extendee
+	0,  // [0:6] is the sub-list for field type_name
 }
 
 func init() { file_proto_messaging_proto_init() }
@@ -523,7 +907,7 @@ func file_proto_messaging_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_proto_messaging_proto_rawDesc), len(file_proto_messaging_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   8,
+			NumMessages:   14,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

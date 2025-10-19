@@ -54,6 +54,43 @@ func (u *userDb) GetUserByEmail(ctx context.Context, email string) (domain.User,
 	return existingUser, nil
 }
 
+func (u *userDb) GetUserByUsername(ctx context.Context, username string) (domain.User, error) {
+	db, err := getContextDb(ctx)
+	if err != nil {
+		return domain.User{}, err
+	}
+
+	var existingUser domain.User
+	err = db.Model(domain.User{}).Where("username = ?", username).First(&existingUser).Error
+
+	if err != nil {
+		return existingUser, customErrors.ErrUserDoesNotExist
+	}
+	return existingUser, nil
+}
+
+func (u *userDb) GetUsersByIds(ctx context.Context, userIds []string) ([]domain.User, error) {
+	db, err := getContextDb(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	if len(userIds) == 0 {
+		return []domain.User{}, nil
+	}
+
+	var users []domain.User
+	err = db.Model(domain.User{}).
+		Where("id IN ?", userIds).
+		Find(&users).Error
+
+	if err != nil {
+		return nil, err
+	}
+
+	return users, nil
+}
+
 func (u *userDb) GetUserById(ctx context.Context, userId string) (domain.User, error) {
 	db, err := getContextDb(ctx)
 	if err != nil {

@@ -6,8 +6,6 @@ import (
 	"messaging-app/services/messaging/backend/domain"
 	"messaging-app/services/messaging/backend/repository"
 	customErrors "messaging-app/services/shared/helpers/errors"
-
-	"github.com/google/uuid"
 )
 
 type ParticipantService struct {
@@ -19,7 +17,7 @@ func NewParticipantService(p repository.Participant, c repository.Conversation) 
 	return &ParticipantService{participants: p, conversations: c}
 }
 
-func (s *ParticipantService) AddUserToConversation(ctx context.Context, conversationID, userID uuid.UUID) error {
+func (s *ParticipantService) AddUserToConversation(ctx context.Context, conversationID, userID string) error {
 	// Ensure conversation exists
 	_, err := s.conversations.GetConversationByID(ctx, conversationID)
 	if err != nil {
@@ -34,10 +32,10 @@ func (s *ParticipantService) AddUserToConversation(ctx context.Context, conversa
 	return s.participants.AddParticipant(ctx, participant)
 }
 
-func (s *ParticipantService) RemoveUserFromConversation(ctx context.Context, conversationID, userID uuid.UUID) error {
+func (s *ParticipantService) RemoveUserFromConversation(ctx context.Context, conversationID, userID string) error {
 	return s.participants.RemoveParticipant(ctx, conversationID, userID)
 }
 
-func (s *ParticipantService) GetParticipants(ctx context.Context, conversationID uuid.UUID) ([]domain.Participant, error) {
+func (s *ParticipantService) GetParticipants(ctx context.Context, conversationID string) ([]domain.Participant, error) {
 	return s.participants.GetParticipants(ctx, conversationID)
 }

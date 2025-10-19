@@ -4,3 +4,7 @@
 [x-cloak] {
     display: none !important;
 }
+
+.scroll-smooth {
+    scroll-behavior: smooth;
+}

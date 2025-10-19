@@ -8,7 +8,6 @@ import (
 	// "messaging-app/services/messaging/backend/helpers/token"
 	// "messaging-app/services/messaging/backend/repository"
 
-	"context"
 	"fmt"
 	"net/http"
 	"time"
@@ -53,7 +52,7 @@ func CheckAuth(tokenService *service.TokenService, authProxy http.Handler) gin.H
 
 		// Case: We have access cookie and access Token. Verify the access token.
 		// If there's something wrong with it, it has been tinkered with most likely so no new one
-		isValid, _, err := verifyAccessToken(ctx.Request.Context(), accessCookieString, tokenService)
+		isValid, _, err := verifyAccessToken(accessCookieString, tokenService)
 		if !isValid || err != nil {
 			cookie.DeleteCookie(ctx, dto.ACCESS_COOKIE.Type)
 			ctx.Redirect(http.StatusFound, "/auth/login")
@@ -64,7 +63,7 @@ func CheckAuth(tokenService *service.TokenService, authProxy http.Handler) gin.H
 	}
 }
 
-func verifyAccessToken(ctx context.Context, accessTokenString string, tokenService *service.TokenService) (bool, dto.UserDTO, error) {
+func verifyAccessToken(accessTokenString string, tokenService *service.TokenService) (bool, dto.UserDTO, error) {
 	accessToken, err := tokenService.ParseUserInfoJWT(accessTokenString)
 	if err != nil {
 		return false, dto.UserDTO{}, err

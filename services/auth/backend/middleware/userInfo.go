@@ -1,15 +1,14 @@
 package middleware
 
 import (
-	"messaging-app/services/auth/backend/service"
-	"messaging-app/services/frontend/backend/helpers/ctxHelpers"
 	"messaging-app/services/shared/dto"
+	"messaging-app/services/shared/helpers/ctxHelpers"
+	sharedService "messaging-app/services/shared/service"
 
 	"github.com/gin-gonic/gin"
 )
 
-// TODO: make more efficient with just cookie?
-func SetUserInfo(sessionService *service.SessionService) gin.HandlerFunc {
+func SetUserInfo(tokenService *sharedService.TokenService) gin.HandlerFunc {
 	return func(ctx *gin.Context) {
 		accessCookieString, err := ctx.Cookie(dto.ACCESS_COOKIE.Type)
 		if err != nil || accessCookieString == "" {
@@ -17,15 +16,15 @@ func SetUserInfo(sessionService *service.SessionService) gin.HandlerFunc {
 			return
 		}
 
-		userInfo, err := sessionService.ParseUserInfo(accessCookieString)
+		userInfo, err := tokenService.ParseUserInfoJWT(accessCookieString)
 		if err != nil {
 			ctx.Next()
 			return
 		}
 
 		// give global access to Username and Email; for example for navbar to always show username without hard checking the refresh token
-		userInfoContext := ctxHelpers.WithUsernameCtx(ctx.Request.Context(), userInfo.Username)
-		userInfoContext = ctxHelpers.WithEmailCtx(userInfoContext, userInfo.Email)
+		userInfoContext := ctxHelpers.WithUsernameCtx(ctx.Request.Context(), userInfo.Extra.Username)
+		userInfoContext = ctxHelpers.WithEmailCtx(userInfoContext, userInfo.Extra.Email)
 		userInfoContext = ctxHelpers.WithIsWeekLoggedInCtx(userInfoContext)
 		ctx.Request = ctx.Request.WithContext(userInfoContext)
 

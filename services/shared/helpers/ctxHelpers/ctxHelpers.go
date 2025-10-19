@@ -79,3 +79,8 @@ func EmailCtx(ctx context.Context) (string, bool) {
 	email, ok := ctx.Value(emailKey).(string)
 	return email, ok
 }
+
+func IsHtmx(c *gin.Context) bool {
+	isHtmx, _ := c.Get("HX-Request")
+	return isHtmx == true
+}

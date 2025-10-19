@@ -307,52 +307,18 @@ func (a *AuthService) EmailSignUp(ctx context.Context, request SignUpWithEmailRe
 		return dto.UserDTO{}, err
 	}
 
-	user, err := a.userService.GetUserByEmail(ctx, request.Email)
+	_, err = a.userService.GetUserByEmail(ctx, request.Email)
 	if err != nil && err != customErrors.ErrUserDoesNotExist {
 		return dto.UserDTO{}, err
 	}
 
-	// user with this email already exists: check if email auth provider exists
-	if err != customErrors.ErrUserDoesNotExist {
-		_, err := a.authStorage.GetAuthProviderByUserId(ctx, user.ID, repository.METHOD_EMAIL)
-		if err != nil && err != customErrors.ErrAuthProviderDoesNotExist {
-			// some other error happened
-			return dto.UserDTO{}, err
-		}
-
-		// if email and email authProvider exist: send email to user that he already has an account
-		if err != customErrors.ErrAuthProviderDoesNotExist {
-			return dto.UserDTO{}, customErrors.ErrEmailAlreadyVerified
-		}
-
-		user, err := a.userService.GetUserByEmail(ctx, request.Email)
-		if err != nil {
-			return dto.UserDTO{}, err
-		}
-		userInfo := dto.UserDTO{
-			UserId:   user.ID,
-			Email:    *user.Email,
-			Username: user.Username,
-		}
-
-		authProvider := domain.AuthProvider{
-			UserID:       userInfo.UserId,
-			PasswordHash: &hashedPassword,
-			Method:       repository.METHOD_EMAIL.Method,
-		}
-
-		err = a.authStorage.CreateAuthProvider(ctx, authProvider)
-		if err != nil {
-			return dto.UserDTO{}, err
-		}
-
-		// we created an unverified user
-		return userInfo, nil
-
+	_, err = a.userService.GetUserByUsername(ctx, request.Username)
+	if err != nil && err != customErrors.ErrUserDoesNotExist {
+		return dto.UserDTO{}, err
 	}
 
 	// user does not exist: we need to create an unverified user
-	userInfo, err := a.userService.CreateUser(ctx, request.Email, request.Email)
+	userInfo, err := a.userService.CreateUser(ctx, request.Email, request.Username)
 	if err != nil {
 		if err == customErrors.ErrUnverifiedUserAlreadyExists {
 			return userInfo, customErrors.ErrUnverifiedUserAlreadyExists

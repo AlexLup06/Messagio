@@ -1,6 +1,6 @@
-FROM golang:1.24-alpine3.21
+FROM golang:1.25-alpine3.22
 
-RUN go install github.com/a-h/templ/cmd/templ@v0.3.943
+RUN go install github.com/a-h/templ/cmd/templ@v0.3.960
 RUN go install github.com/bokwoon95/wgo@latest
 
 WORKDIR /services/frontend

@@ -5,9 +5,6 @@ import (
 
 	"messaging-app/services/messaging/backend/domain"
 	"messaging-app/services/messaging/backend/repository"
-	customErrors "messaging-app/services/shared/helpers/errors"
-
-	"github.com/google/uuid"
 )
 
 type messageDb struct{}
@@ -30,7 +27,7 @@ func (m *messageDb) CreateMessage(ctx context.Context, msg domain.Message) (doma
 	return msg, nil
 }
 
-func (m *messageDb) GetMessagesByConversation(ctx context.Context, conversationID uuid.UUID) ([]domain.Message, error) {
+func (m *messageDb) GetMessagesByConversation(ctx context.Context, conversationID string) ([]domain.Message, error) {
 	db, err := getContextDb(ctx)
 	if err != nil {
 		return nil, err
@@ -47,27 +44,7 @@ func (m *messageDb) GetMessagesByConversation(ctx context.Context, conversationI
 	return messages, nil
 }
 
-func (m *messageDb) MarkDelivered(ctx context.Context, messageID uuid.UUID) error {
-	db, err := getContextDb(ctx)
-	if err != nil {
-		return err
-	}
-
-	result := db.Model(&domain.Message{}).
-		Where("id = ?", messageID).
-		Update("delivered", true)
-
-	if result.Error != nil {
-		return result.Error
-	}
-	if result.RowsAffected == 0 {
-		return customErrors.ErrResourceNotFound
-	}
-
-	return nil
-}
-
-func (m *messageDb) DeleteMessage(ctx context.Context, id uuid.UUID) error {
+func (m *messageDb) DeleteMessage(ctx context.Context, id string) error {
 	db, err := getContextDb(ctx)
 	if err != nil {
 		return err
@@ -79,4 +56,29 @@ func (m *messageDb) DeleteMessage(ctx context.Context, id uuid.UUID) error {
 	}
 
 	return nil
+}
+
+func (m *messageDb) GetNewMessagesAfterID(ctx context.Context, conversationID, lastMessageID string) ([]domain.Message, error) {
+	db, err := getContextDb(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	if lastMessageID == "undefined" {
+		return m.GetMessagesByConversation(ctx, conversationID)
+	}
+
+	var lastMessage domain.Message
+	if err := db.Where("id = ?", lastMessageID).First(&lastMessage).Error; err != nil {
+		// if not found, return all
+		return m.GetMessagesByConversation(ctx, conversationID)
+	}
+
+	var messages []domain.Message
+	err = db.
+		Where("conversation_id = ? AND created_at > ?", conversationID, lastMessage.CreatedAt).
+		Order("created_at ASC").
+		Find(&messages).Error
+
+	return messages, err
 }

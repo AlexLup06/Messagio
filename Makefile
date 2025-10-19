@@ -1,5 +1,6 @@
-all: npm-install webpack tailwind compress-static-files 
+all: npm-install webpack tailwind compress-static-files convert-blog
 
+DOCKER_COMPOSE_DEV = docker compose -f docker-compose.dev.yaml
 npm-install:
 	@echo "Installing npm packages..."
 	@cd services/frontend/frontend && npm install
@@ -24,8 +25,10 @@ compress-static-files:
 	@echo "Static files compressed!"
 
 
-connect-db:
-	$(DOCKER_COMPOSE_DEV) exec -it postgres psql -U admin -d backend
+connect-auth-db:
+	$(DOCKER_COMPOSE_DEV) exec -it postgres-auth psql -U admin -d auth_db
+connect-messaging-db:
+	$(DOCKER_COMPOSE_DEV) exec -it postgres-messaging psql -U admin -d messaging_db
 
 dev:
 	@echo "Running Tailwind CSS..."

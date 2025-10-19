@@ -8,10 +8,10 @@ import (
 	"net/url"
 	"strings"
 
-	"messaging-app/services/frontend/backend/helpers/ctxHelpers"
 	"messaging-app/services/frontend/frontend/src/views/auth"
 	"messaging-app/services/shared/dto"
 	"messaging-app/services/shared/helpers/cookie"
+	"messaging-app/services/shared/helpers/ctxHelpers"
 	"messaging-app/services/shared/helpers/render"
 	"messaging-app/services/shared/helpers/token"
 

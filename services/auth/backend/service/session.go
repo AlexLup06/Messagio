@@ -125,8 +125,3 @@ func (s *SessionService) RevokeAllSessions(ctx context.Context, userId string) e
 	}
 	return nil
 }
-
-func (s *SessionService) ParseUserInfo(refreshTokenString string) (dto.UserDTO, error) {
-	token, err := s.tokenService.ParseUserInfoJWT(refreshTokenString)
-	return token.Extra, err
-}

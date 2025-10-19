@@ -3,9 +3,11 @@ package backend
 import (
 	"context"
 	"fmt"
+	"log"
 
 	"messaging-app/services/auth/backend/config"
 	"messaging-app/services/auth/backend/db"
+	"messaging-app/services/auth/backend/grpc"
 	"messaging-app/services/auth/backend/handler"
 	"messaging-app/services/auth/backend/service"
 	sharedService "messaging-app/services/shared/service"
@@ -59,7 +61,7 @@ func RealMain() error {
 	checkHTMXMiddleware := middleware.CheckHTMXRequest()
 	dbHandleMiddleware := middleware.InjectDbHandle(contextDb)
 	ensureLoggedInMiddleware := middleware.EnsureLoggedIn(sessionService)
-	setUserInfoMiddleware := middleware.SetUserInfo(sessionService)
+	setUserInfoMiddleware := middleware.SetUserInfo(tokenService)
 
 	router.Use(checkHTMXMiddleware)
 	router.Use(setUserInfoMiddleware)
@@ -67,6 +69,12 @@ func RealMain() error {
 
 	// Routes
 	authHandler.Routes(dbHandleMiddleware, ensureLoggedInMiddleware)
+
+	go func() {
+		if err := grpc.RunGRPCServer(userService, contextDb); err != nil {
+			log.Fatalf("failed to run gRPC server: %v", err)
+		}
+	}()
 
 	if err := router.Run(":8080"); err != nil {
 		return err

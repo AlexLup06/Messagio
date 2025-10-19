@@ -2,26 +2,32 @@ package service
 
 import (
 	"context"
+	"time"
 
 	"messaging-app/services/messaging/backend/domain"
 	"messaging-app/services/messaging/backend/repository"
 	"messaging-app/services/shared/dto"
 	customErrors "messaging-app/services/shared/helpers/errors"
-
-	"github.com/google/uuid"
 )
 
 type MessageService struct {
 	messages      repository.Message
 	participants  repository.Participant
 	conversations repository.Conversation
+	readState     repository.ReadState
 }
 
-func NewMessageService(m repository.Message, p repository.Participant, c repository.Conversation) *MessageService {
+func NewMessageService(
+	m repository.Message,
+	p repository.Participant,
+	c repository.Conversation,
+	r repository.ReadState,
+) *MessageService {
 	return &MessageService{
 		messages:      m,
 		participants:  p,
 		conversations: c,
+		readState:     r,
 	}
 }
 
@@ -51,10 +57,20 @@ func (s *MessageService) SendMessage(ctx context.Context, dto dto.SendMessageDTO
 	return s.messages.CreateMessage(ctx, msg)
 }
 
-func (s *MessageService) GetMessages(ctx context.Context, conversationID uuid.UUID) ([]domain.Message, error) {
-	return s.messages.GetMessagesByConversation(ctx, conversationID)
+func (s *MessageService) GetMessages(ctx context.Context, conversationID, userId string) ([]domain.Message, time.Time, error) {
+	readState, err := s.readState.GetReadState(ctx, conversationID, userId)
+	if err != nil {
+		return nil, time.Time{}, err
+	}
+	messages, err := s.messages.GetMessagesByConversation(ctx, conversationID)
+	if err != nil {
+		return nil, time.Time{}, err
+	}
+	s.readState.UpsertReadState(ctx, conversationID, userId)
+	return messages, readState.LastReadAt, nil
 }
 
-func (s *MessageService) MarkDelivered(ctx context.Context, messageID uuid.UUID) error {
-	return s.messages.MarkDelivered(ctx, messageID)
+func (s *MessageService) GetNewMessagesAfterID(ctx context.Context, conversationID, lastMessageID, userId string) ([]domain.Message, error) {
+	s.readState.UpsertReadState(ctx, conversationID, userId)
+	return s.messages.GetNewMessagesAfterID(ctx, conversationID, lastMessageID)
 }

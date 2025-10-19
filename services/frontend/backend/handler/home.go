@@ -1,8 +1,8 @@
 package handler
 
 import (
-	"messaging-app/services/frontend/backend/helpers/render"
 	homepage "messaging-app/services/frontend/frontend/src/views/home"
+	"messaging-app/services/shared/helpers/render"
 
 	"github.com/gin-gonic/gin"
 )

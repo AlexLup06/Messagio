@@ -16,110 +16,34 @@
   \************************/
 /***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
 
-        eval("{__webpack_require__.r(__webpack_exports__);\n/* harmony import */ var _verificationInput__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./verificationInput */ \"./src/ts/verificationInput.ts\");\n/* harmony import */ var _verificationInput__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_verificationInput__WEBPACK_IMPORTED_MODULE_0__);\n\nwindow.htmx.config.allowNestedOobSwaps = false; // Disable nested OOB swaps\nwindow.htmx.config.defaultSwapStyle = \"outerHTML\"; // Disable nested OOB swaps\n// window.htmx.config.historyCacheSize = 0\ndocument.body.addEventListener('htmx:beforeSwap', function (evt) {\n    // Allow 422 and 400 responses to swap\n    // We treat these as form validation errors\n    if (evt.detail.xhr.status === 422 || evt.detail.xhr.status === 400) {\n        evt.detail.shouldSwap = true;\n        evt.detail.isError = false;\n    }\n});\n\n\n//# sourceURL=webpack://messaging-app/services/./src/ts/main.ts?\n}");
+eval("{__webpack_require__.r(__webpack_exports__);\nwindow.htmx.config.allowNestedOobSwaps = false; // Disable nested OOB swaps\nwindow.htmx.config.defaultSwapStyle = \"outerHTML\"; // Disable nested OOB swaps\n// window.htmx.config.historyCacheSize = 0\ndocument.body.addEventListener('htmx:beforeSwap', function (evt) {\n    // Allow 422 and 400 responses to swap\n    // We treat these as form validation errors\n    if (evt.detail.xhr.status === 422 || evt.detail.xhr.status === 400) {\n        evt.detail.shouldSwap = true;\n        evt.detail.isError = false;\n    }\n});\ndocument.addEventListener(\"click\", (e) => {\n    var _a, _b, _c;\n    const target = e.target;\n    if (!target)\n        return;\n    // --- Add user ---\n    if (target.closest(\".add-user\")) {\n        const button = target.closest(\".add-user\");\n        const userId = (_a = button.dataset.id) !== null && _a !== void 0 ? _a : \"\";\n        const username = (_b = button.dataset.name) !== null && _b !== void 0 ? _b : \"\";\n        const container = document.querySelector(\"#selectedUsers\");\n        if (!container)\n            return;\n        // prevent duplicates\n        if (container.querySelector(`[data-id=\"${userId}\"]`))\n            return;\n        // mark search button as added ✅\n        button.classList.add(\"added\");\n        button.classList.add(\"pointer-events-none\"); // prevent reselect\n        // create chip element\n        const div = document.createElement(\"div\");\n        div.className =\n            \"selected-user flex items-center justify-between px-3 py-2 rounded-lg bg-blue-50 border border-blue-200 shadow-sm cursor-pointer hover:bg-blue-100 transition\";\n        div.dataset.id = userId;\n        div.innerHTML = `\n      <span class=\"font-medium text-blue-800\">${username}</span>\n      <button\n        type=\"button\"\n        class=\"remove-user text-red-500 hover:text-red-700 transition\"\n        data-id=\"${userId}\"\n      >\n        ✕\n      </button>\n      <input type=\"hidden\" name=\"user_ids\" value=\"${userId}\">\n    `;\n        container.prepend(div);\n        return;\n    }\n    // --- Remove user ---\n    if (target.matches(\".remove-user\")) {\n        // get the outer container holding the user chip\n        const chip = target.closest(\".selected-user\");\n        if (!chip)\n            return;\n        const userId = (_c = chip.dataset.id) !== null && _c !== void 0 ? _c : \"\";\n        chip.remove();\n        // unmark search button ❌\n        const correspondingBtn = document.querySelector(`.add-user[data-id=\"${userId}\"]`);\n        if (correspondingBtn) {\n            correspondingBtn.classList.remove(\"added\", \"pointer-events-none\");\n        }\n        return;\n    }\n});\ndocument.addEventListener(\"input\", (e) => {\n    const el = e.target;\n    if (!el)\n        return;\n    if (el.tagName.toLowerCase() === \"textarea\" && el.name === \"content\") {\n        const textarea = el;\n        // Reset and re-grow height\n        textarea.style.height = \"auto\";\n        textarea.style.height = `${textarea.scrollHeight}px`;\n        // Toggle vertical scrolling if too tall\n        if (textarea.scrollHeight > 96) {\n            textarea.style.overflowY = \"auto\";\n        }\n        else {\n            textarea.style.overflowY = \"hidden\";\n        }\n    }\n});\ndocument.addEventListener(\"submit\", (e) => {\n    const form = e.target;\n    if (!form)\n        return;\n    const textarea = form.querySelector(\"textarea[name='content']\");\n    if (!textarea)\n        return;\n    // reset the height to initial value\n    textarea.style.height = \"\";\n    textarea.style.overflowY = \"hidden\";\n});\ndocument.addEventListener(\"click\", (event) => {\n    // All currently open member boxes\n    const boxes = document.querySelectorAll(\".group-info:not(.hidden)\");\n    boxes.forEach((box) => {\n        const target = event.target;\n        // If click happened outside both the box and the info button\n        const clickedInsideBox = target === null || target === void 0 ? void 0 : target.closest(\".group-info\");\n        const clickedInfoButton = target === null || target === void 0 ? void 0 : target.closest(\".info-btn\");\n        if (!clickedInsideBox && !clickedInfoButton) {\n            box.classList.add(\"hidden\");\n        }\n    });\n});\n\n// document.addEventListener(\"DOMContentLoaded\", () => {\n//     const container = document.getElementById(\"message-container\");\n//     if (!container) return;\n//     const scroller = new MessageScroller(container);\n//     scroller.initScroll();\n//     // Simulate receiving a new message (or call this from WebSocket / HTMX event)\n//     document.addEventListener(\"new-message\", () => {\n//         scroller.handleNewMessage();\n//     });\n// });\n\n\n//# sourceURL=webpack://messaging-app/./src/ts/main.ts?\n}");
 
-        /***/
-      }),
+/***/ })
 
-/***/ "./src/ts/verificationInput.ts":
-/*!*************************************!*\
-  !*** ./src/ts/verificationInput.ts ***!
-  \*************************************/
-/***/ (() => {
-
-        eval("{\nwindow.htmx.onLoad(function () {\n    const inputs = document.querySelectorAll('.code-input');\n    const form = document.getElementById(\"verification-code-input-form\");\n    const hiddenInput = document.getElementById(\"hidden-code-input\");\n    if (form == null || hiddenInput == null) {\n        return;\n    }\n    console.log(\"test\");\n    form.addEventListener(\"submit\", (e) => {\n        const fullCode = Array.from(inputs).map(input => input.value).join('');\n        hiddenInput.value = fullCode;\n        console.log(\"sending code: \", fullCode);\n    }, true);\n    inputs.forEach((input, index) => {\n        // Move to next input on input\n        input.addEventListener('input', () => {\n            if (input.value.length === 1 && index < inputs.length - 1) {\n                inputs[index + 1].focus();\n            }\n        });\n        // Handle paste and focus last filled input\n        input.addEventListener('paste', (e) => {\n            var _a, _b;\n            e.preventDefault();\n            const pasteData = (_b = (_a = e.clipboardData) === null || _a === void 0 ? void 0 : _a.getData('text').slice(0, 6)) !== null && _b !== void 0 ? _b : '';\n            for (let i = 0; i < pasteData.length && i < inputs.length; i++) {\n                inputs[i].value = pasteData[i];\n            }\n            if (pasteData.length > 0) {\n                inputs[Math.min(pasteData.length, inputs.length) - 1].focus();\n            }\n        });\n        // Handle backspace to go to previous input\n        input.addEventListener('keydown', (e) => {\n            if (e.key === 'Backspace' && input.value === '' && index > 0) {\n                inputs[index - 1].focus();\n            }\n        });\n    });\n});\n\n\n//# sourceURL=webpack://messaging-app/services/./src/ts/verificationInput.ts?\n}");
-
-        /***/
-      })
-
-    /******/
-  });
+/******/ 	});
 /************************************************************************/
-/******/ 	// The module cache
-/******/ 	var __webpack_module_cache__ = {};
-/******/
-/******/ 	// The require function
-/******/ 	function __webpack_require__(moduleId) {
-/******/ 		// Check if module is in cache
-/******/ 		var cachedModule = __webpack_module_cache__[moduleId];
-/******/ 		if (cachedModule !== undefined) {
-/******/ 			return cachedModule.exports;
-      /******/
-    }
-/******/ 		// Create a new module (and put it into the cache)
-/******/ 		var module = __webpack_module_cache__[moduleId] = {
-/******/ 			// no module.id needed
-/******/ 			// no module.loaded needed
-/******/ 			exports: {}
-      /******/
-    };
-/******/
-/******/ 		// Execute the module function
-/******/ 		__webpack_modules__[moduleId](module, module.exports, __webpack_require__);
-/******/
-/******/ 		// Return the exports of the module
-/******/ 		return module.exports;
-    /******/
-  }
-/******/
+/******/ 	// The require scope
+/******/ 	var __webpack_require__ = {};
+/******/ 	
 /************************************************************************/
-/******/ 	/* webpack/runtime/compat get default export */
-/******/ 	(() => {
-/******/ 		// getDefaultExport function for compatibility with non-harmony modules
-/******/ 		__webpack_require__.n = (module) => {
-/******/ 			var getter = module && module.__esModule ?
-/******/ 				() => (module['default']) :
-/******/ 				() => (module);
-/******/ 			__webpack_require__.d(getter, { a: getter });
-/******/ 			return getter;
-      /******/
-    };
-    /******/
-  })();
-/******/
-/******/ 	/* webpack/runtime/define property getters */
-/******/ 	(() => {
-/******/ 		// define getter functions for harmony exports
-/******/ 		__webpack_require__.d = (exports, definition) => {
-/******/ 			for (var key in definition) {
-/******/ 				if (__webpack_require__.o(definition, key) && !__webpack_require__.o(exports, key)) {
-/******/ 					Object.defineProperty(exports, key, { enumerable: true, get: definition[key] });
-          /******/
-        }
-        /******/
-      }
-      /******/
-    };
-    /******/
-  })();
-/******/
-/******/ 	/* webpack/runtime/hasOwnProperty shorthand */
-/******/ 	(() => {
-/******/ 		__webpack_require__.o = (obj, prop) => (Object.prototype.hasOwnProperty.call(obj, prop))
-    /******/
-  })();
-/******/
 /******/ 	/* webpack/runtime/make namespace object */
 /******/ 	(() => {
 /******/ 		// define __esModule on exports
 /******/ 		__webpack_require__.r = (exports) => {
-/******/ 			if (typeof Symbol !== 'undefined' && Symbol.toStringTag) {
+/******/ 			if(typeof Symbol !== 'undefined' && Symbol.toStringTag) {
 /******/ 				Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
-        /******/
-      }
+/******/ 			}
 /******/ 			Object.defineProperty(exports, '__esModule', { value: true });
-      /******/
-    };
-    /******/
-  })();
-/******/
+/******/ 		};
+/******/ 	})();
+/******/ 	
 /************************************************************************/
-/******/
+/******/ 	
 /******/ 	// startup
 /******/ 	// Load entry module and return exports
 /******/ 	// This entry module can't be inlined because the eval devtool is used.
-/******/ 	var __webpack_exports__ = __webpack_require__("./src/ts/main.ts");
-  /******/
-  /******/
-})()
-  ;
+/******/ 	var __webpack_exports__ = {};
+/******/ 	__webpack_modules__["./src/ts/main.ts"](0, __webpack_exports__, __webpack_require__);
+/******/ 	
+/******/ })()
+;

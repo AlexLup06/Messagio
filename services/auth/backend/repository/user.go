@@ -26,5 +26,7 @@ type UserStorage interface {
 	DeleteUser(ctx context.Context, id string) error
 	GetUserByEmail(ctx context.Context, email string) (domain.User, error)
 	GetUserById(ctx context.Context, userId string) (domain.User, error)
+	GetUserByUsername(ctx context.Context, username string) (domain.User, error)
+	GetUsersByIds(ctx context.Context, userIds []string) ([]domain.User, error)
 	UpdateUserEmail(ctx context.Context, userId, email string) error
 }

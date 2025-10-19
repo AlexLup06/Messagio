@@ -19,18 +19,24 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	MessagingService_GetMessages_FullMethodName          = "/messaging.v1.MessagingService/GetMessages"
-	MessagingService_SendMessage_FullMethodName          = "/messaging.v1.MessagingService/SendMessage"
-	MessagingService_GetUserConversations_FullMethodName = "/messaging.v1.MessagingService/GetUserConversations"
+	MessagingService_SendMessage_FullMethodName           = "/messaging.v1.MessagingService/SendMessage"
+	MessagingService_GetUserConversations_FullMethodName  = "/messaging.v1.MessagingService/GetUserConversations"
+	MessagingService_CreateConversation_FullMethodName    = "/messaging.v1.MessagingService/CreateConversation"
+	MessagingService_GetActiveConversation_FullMethodName = "/messaging.v1.MessagingService/GetActiveConversation"
+	MessagingService_GetConversationName_FullMethodName   = "/messaging.v1.MessagingService/GetConversationName"
+	MessagingService_GetNewMessages_FullMethodName        = "/messaging.v1.MessagingService/GetNewMessages"
 )
 
 // MessagingServiceClient is the client API for MessagingService service.
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type MessagingServiceClient interface {
-	GetMessages(ctx context.Context, in *GetMessagesRequest, opts ...grpc.CallOption) (*GetMessagesResponse, error)
 	SendMessage(ctx context.Context, in *SendMessageRequest, opts ...grpc.CallOption) (*SendMessageResponse, error)
 	GetUserConversations(ctx context.Context, in *GetUserConversationsRequest, opts ...grpc.CallOption) (*GetUserConversationsResponse, error)
+	CreateConversation(ctx context.Context, in *CreateConversationRequest, opts ...grpc.CallOption) (*CreateConversationResponse, error)
+	GetActiveConversation(ctx context.Context, in *GetActiveConversationRequest, opts ...grpc.CallOption) (*GetActiveConversationResponse, error)
+	GetConversationName(ctx context.Context, in *GetConversationNameRequest, opts ...grpc.CallOption) (*GetConversationNameResponse, error)
+	GetNewMessages(ctx context.Context, in *GetNewMessagesRequest, opts ...grpc.CallOption) (*GetNewMessagesResponse, error)
 }
 
 type messagingServiceClient struct {
@@ -39,16 +45,6 @@ type messagingServiceClient struct {
 
 func NewMessagingServiceClient(cc grpc.ClientConnInterface) MessagingServiceClient {
 	return &messagingServiceClient{cc}
-}
-
-func (c *messagingServiceClient) GetMessages(ctx context.Context, in *GetMessagesRequest, opts ...grpc.CallOption) (*GetMessagesResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(GetMessagesResponse)
-	err := c.cc.Invoke(ctx, MessagingService_GetMessages_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
 }
 
 func (c *messagingServiceClient) SendMessage(ctx context.Context, in *SendMessageRequest, opts ...grpc.CallOption) (*SendMessageResponse, error) {
@@ -71,13 +67,56 @@ func (c *messagingServiceClient) GetUserConversations(ctx context.Context, in *G
 	return out, nil
 }
 
+func (c *messagingServiceClient) CreateConversation(ctx context.Context, in *CreateConversationRequest, opts ...grpc.CallOption) (*CreateConversationResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(CreateConversationResponse)
+	err := c.cc.Invoke(ctx, MessagingService_CreateConversation_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *messagingServiceClient) GetActiveConversation(ctx context.Context, in *GetActiveConversationRequest, opts ...grpc.CallOption) (*GetActiveConversationResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetActiveConversationResponse)
+	err := c.cc.Invoke(ctx, MessagingService_GetActiveConversation_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *messagingServiceClient) GetConversationName(ctx context.Context, in *GetConversationNameRequest, opts ...grpc.CallOption) (*GetConversationNameResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetConversationNameResponse)
+	err := c.cc.Invoke(ctx, MessagingService_GetConversationName_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *messagingServiceClient) GetNewMessages(ctx context.Context, in *GetNewMessagesRequest, opts ...grpc.CallOption) (*GetNewMessagesResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetNewMessagesResponse)
+	err := c.cc.Invoke(ctx, MessagingService_GetNewMessages_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // MessagingServiceServer is the server API for MessagingService service.
 // All implementations must embed UnimplementedMessagingServiceServer
 // for forward compatibility.
 type MessagingServiceServer interface {
-	GetMessages(context.Context, *GetMessagesRequest) (*GetMessagesResponse, error)
 	SendMessage(context.Context, *SendMessageRequest) (*SendMessageResponse, error)
 	GetUserConversations(context.Context, *GetUserConversationsRequest) (*GetUserConversationsResponse, error)
+	CreateConversation(context.Context, *CreateConversationRequest) (*CreateConversationResponse, error)
+	GetActiveConversation(context.Context, *GetActiveConversationRequest) (*GetActiveConversationResponse, error)
+	GetConversationName(context.Context, *GetConversationNameRequest) (*GetConversationNameResponse, error)
+	GetNewMessages(context.Context, *GetNewMessagesRequest) (*GetNewMessagesResponse, error)
 	mustEmbedUnimplementedMessagingServiceServer()
 }
 
@@ -88,14 +127,23 @@ type MessagingServiceServer interface {
 // pointer dereference when methods are called.
 type UnimplementedMessagingServiceServer struct{}
 
-func (UnimplementedMessagingServiceServer) GetMessages(context.Context, *GetMessagesRequest) (*GetMessagesResponse, error) {
-	return nil, status.Errorf(codes.Unimplemented, "method GetMessages not implemented")
-}
 func (UnimplementedMessagingServiceServer) SendMessage(context.Context, *SendMessageRequest) (*SendMessageResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method SendMessage not implemented")
 }
 func (UnimplementedMessagingServiceServer) GetUserConversations(context.Context, *GetUserConversationsRequest) (*GetUserConversationsResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method GetUserConversations not implemented")
+}
+func (UnimplementedMessagingServiceServer) CreateConversation(context.Context, *CreateConversationRequest) (*CreateConversationResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method CreateConversation not implemented")
+}
+func (UnimplementedMessagingServiceServer) GetActiveConversation(context.Context, *GetActiveConversationRequest) (*GetActiveConversationResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method GetActiveConversation not implemented")
+}
+func (UnimplementedMessagingServiceServer) GetConversationName(context.Context, *GetConversationNameRequest) (*GetConversationNameResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method GetConversationName not implemented")
+}
+func (UnimplementedMessagingServiceServer) GetNewMessages(context.Context, *GetNewMessagesRequest) (*GetNewMessagesResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method GetNewMessages not implemented")
 }
 func (UnimplementedMessagingServiceServer) mustEmbedUnimplementedMessagingServiceServer() {}
 func (UnimplementedMessagingServiceServer) testEmbeddedByValue()                          {}
@@ -116,24 +164,6 @@ func RegisterMessagingServiceServer(s grpc.ServiceRegistrar, srv MessagingServic
 		t.testEmbeddedByValue()
 	}
 	s.RegisterService(&MessagingService_ServiceDesc, srv)
-}
-
-func _MessagingService_GetMessages_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(GetMessagesRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(MessagingServiceServer).GetMessages(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: MessagingService_GetMessages_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(MessagingServiceServer).GetMessages(ctx, req.(*GetMessagesRequest))
-	}
-	return interceptor(ctx, in, info, handler)
 }
 
 func _MessagingService_SendMessage_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
@@ -172,6 +202,78 @@ func _MessagingService_GetUserConversations_Handler(srv interface{}, ctx context
 	return interceptor(ctx, in, info, handler)
 }
 
+func _MessagingService_CreateConversation_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CreateConversationRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MessagingServiceServer).CreateConversation(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MessagingService_CreateConversation_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MessagingServiceServer).CreateConversation(ctx, req.(*CreateConversationRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MessagingService_GetActiveConversation_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetActiveConversationRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MessagingServiceServer).GetActiveConversation(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MessagingService_GetActiveConversation_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MessagingServiceServer).GetActiveConversation(ctx, req.(*GetActiveConversationRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MessagingService_GetConversationName_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetConversationNameRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MessagingServiceServer).GetConversationName(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MessagingService_GetConversationName_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MessagingServiceServer).GetConversationName(ctx, req.(*GetConversationNameRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MessagingService_GetNewMessages_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetNewMessagesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MessagingServiceServer).GetNewMessages(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MessagingService_GetNewMessages_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MessagingServiceServer).GetNewMessages(ctx, req.(*GetNewMessagesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // MessagingService_ServiceDesc is the grpc.ServiceDesc for MessagingService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -180,16 +282,28 @@ var MessagingService_ServiceDesc = grpc.ServiceDesc{
 	HandlerType: (*MessagingServiceServer)(nil),
 	Methods: []grpc.MethodDesc{
 		{
-			MethodName: "GetMessages",
-			Handler:    _MessagingService_GetMessages_Handler,
-		},
-		{
 			MethodName: "SendMessage",
 			Handler:    _MessagingService_SendMessage_Handler,
 		},
 		{
 			MethodName: "GetUserConversations",
 			Handler:    _MessagingService_GetUserConversations_Handler,
+		},
+		{
+			MethodName: "CreateConversation",
+			Handler:    _MessagingService_CreateConversation_Handler,
+		},
+		{
+			MethodName: "GetActiveConversation",
+			Handler:    _MessagingService_GetActiveConversation_Handler,
+		},
+		{
+			MethodName: "GetConversationName",
+			Handler:    _MessagingService_GetConversationName_Handler,
+		},
+		{
+			MethodName: "GetNewMessages",
+			Handler:    _MessagingService_GetNewMessages_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},
