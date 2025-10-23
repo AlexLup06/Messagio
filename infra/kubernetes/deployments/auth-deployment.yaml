@@ -14,8 +14,16 @@ spec:
       labels:
         app: auth
     spec:
-      nodeSelector:
-        role: app
+      affinity:
+        nodeAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              preference:
+                matchExpressions:
+                  - key: role
+                    operator: In
+                    values:
+                      - app
       imagePullSecrets:
         - name: artifact-registry-key
       containers:

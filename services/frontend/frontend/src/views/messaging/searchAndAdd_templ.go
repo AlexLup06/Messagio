@@ -32,7 +32,15 @@ func SearchAndAdd(conversations []dto.ConversationInfoDTO) templ.Component {
 			templ_7745c5c3_Var1 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<div hx-preserve id=\"search-and-add\" x-data=\"{\n    open: false,\n    tab: 'friend',\n    resetForm() {\n      this.tab = 'friend'\n      // clear inputs and user list\n      const forms = document.querySelectorAll('#createGroupForm, #addFriendForm')\n      forms.forEach(f => f.reset?.())\n\n      // clear selected users if exist\n      const selected = document.querySelector('#selectedUsers')\n      if (selected) selected.innerHTML = ''\n\t}\n}\" class=\"p-3 bg-blue-700 border-b border-blue-600 flex items-center gap-2\"><input type=\"text\" placeholder=\"Search...\" class=\"flex-1 rounded-lg bg-blue-600 placeholder-blue-200 text-white px-3 py-2 focus:outline-none\"> <button @click=\"open = true\" class=\" bg-blue-600 hover:bg-blue-500 h-full aspect-square rounded-lg text-2xl text-white font-semibold cursor-pointer\" title=\"Add Friend\">+</button>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<div hx-preserve id=\"search-and-add\" x-data=\"{\n    open: false,\n    tab: 'friend',\n    resetForm() {\n      this.tab = 'friend'\n      // clear inputs and user list\n      const forms = document.querySelectorAll('#createGroupForm, #addFriendForm')\n      forms.forEach(f => f.reset?.())\n\n      // clear selected users if exist\n      const selected = document.querySelector('#selectedUsers')\n      if (selected) selected.innerHTML = ''\n\t}\n}\" x-effect=\"if (!open) resetForm()\" class=\"p-3 bg-blue-700 border-b border-blue-600 flex items-center gap-2\">")
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		templ_7745c5c3_Err = SearchBar().Render(ctx, templ_7745c5c3_Buffer)
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, "<button @click=\"open = true\" class=\" bg-blue-600 hover:bg-blue-500 h-full aspect-square rounded-lg text-2xl text-white font-semibold cursor-pointer\" title=\"Add Friend\">+</button>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -40,7 +48,36 @@ func SearchAndAdd(conversations []dto.ConversationInfoDTO) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, "</div>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "</div>")
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		return nil
+	})
+}
+
+func SearchBar() templ.Component {
+	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
+		templ_7745c5c3_W, ctx := templ_7745c5c3_Input.Writer, templ_7745c5c3_Input.Context
+		if templ_7745c5c3_CtxErr := ctx.Err(); templ_7745c5c3_CtxErr != nil {
+			return templ_7745c5c3_CtxErr
+		}
+		templ_7745c5c3_Buffer, templ_7745c5c3_IsBuffer := templruntime.GetBuffer(templ_7745c5c3_W)
+		if !templ_7745c5c3_IsBuffer {
+			defer func() {
+				templ_7745c5c3_BufErr := templruntime.ReleaseBuffer(templ_7745c5c3_Buffer)
+				if templ_7745c5c3_Err == nil {
+					templ_7745c5c3_Err = templ_7745c5c3_BufErr
+				}
+			}()
+		}
+		ctx = templ.InitializeContext(ctx)
+		templ_7745c5c3_Var2 := templ.GetChildren(ctx)
+		if templ_7745c5c3_Var2 == nil {
+			templ_7745c5c3_Var2 = templ.NopComponent
+		}
+		ctx = templ.ClearChildren(ctx)
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "<input @click.outside=\"search = ''\" type=\"text\" placeholder=\"Search...\" x-model=\"search\" class=\"flex-1 rounded-lg bg-blue-600 placeholder-blue-200 text-white px-3 py-2 focus:outline-none\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -64,12 +101,12 @@ func CreateChat(conversations []dto.ConversationInfoDTO) templ.Component {
 			}()
 		}
 		ctx = templ.InitializeContext(ctx)
-		templ_7745c5c3_Var2 := templ.GetChildren(ctx)
-		if templ_7745c5c3_Var2 == nil {
-			templ_7745c5c3_Var2 = templ.NopComponent
+		templ_7745c5c3_Var3 := templ.GetChildren(ctx)
+		if templ_7745c5c3_Var3 == nil {
+			templ_7745c5c3_Var3 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "<div x-show=\"open\" x-cloak class=\"fixed inset-0 bg-black/40 h-screen w-screen z-20\"><div class=\"absolute inset-x-0 top-20 flex items-center justify-center z-50\"><div @click.outside=\"open = false\" class=\"bg-white rounded-lg shadow-lg w-[26rem] p-5 relative\"><button @click=\"open = false\" class=\"absolute top-2 right-3 text-gray-400 hover:text-gray-600 cursor-pointer\">✕</button><div class=\"flex justify-center space-x-3 mb-4 border-b border-gray-200 pb-2\">test <button @click=\"tab = 'friend'\" :class=\"tab === 'friend' ? 'text-blue-600 border-b-2 border-blue-600 font-medium' : 'text-gray-500'\" class=\"pb-1 px-2\">Add Friend</button> <button @click=\"tab = 'group'\" :class=\"tab === 'group' ? 'text-blue-600 border-b-2 border-blue-600 font-medium' : 'text-gray-500'\" class=\"pb-1 px-2\">Create Group</button></div><!-- Add Friend Form --><div x-show=\"tab === 'friend'\"><h2 class=\"text-lg font-semibold text-gray-800 mb-3\">Add a Friend</h2><form hx-post=\"/chats/create/personal\" id=\"addFriendForm\" hx-target=\"closest div[x-data]\" hx-swap=\"none\" class=\"space-y-3\"><input type=\"text\" name=\"username\" placeholder=\"Enter username\" required class=\"w-full border text-black border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:outline-none\"> <button type=\"submit\" class=\"w-full bg-blue-600 hover:bg-blue-500 text-white rounded-md px-3 py-2 font-medium cursor-pointer\">Add Friend</button></form></div><!-- Create Group Form --><div x-show=\"tab === 'group'\"><h2 class=\"text-lg font-semibold text-gray-800 mb-3\">Create Group Chat</h2><form hx-post=\"/chats/create/group\" id=\"createGroupForm\" hx-target=\"#chatResult\" hx-swap=\"innerHTML\" class=\"space-y-3\"><input type=\"text\" name=\"name\" placeholder=\"Group name\" required class=\"w-full border text-black border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:outline-none\"><!-- Search --><p class=\"text-sm text-gray-600 mb-1 font-medium\">Add Users</p><div><input id=\"userSearch\" type=\"text\" placeholder=\"Add user by username\" class=\"w-full border text-black border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:outline-none\"></div><!-- Results --><!-- 🔍 Search Results Section --><div class=\"mt-3\"><p class=\"text-sm text-gray-600 mb-1 font-medium\">Friends</p><div id=\"userSearchResults\" class=\"relative min-h-10 border border-gray-200 rounded-lg p-2 text-sm text-gray-800\n\t\t\t\t\t\t\t\t\tmax-h-32 overflow-y-auto grid grid-cols-2 gap-2 bg-white shadow-inner\n\t\t\t\t\t\t\t\t\t[&:empty]:before:content-['No_results_for_this_search']\n\t\t\t\t\t\t\t\t\t[&:empty]:before:text-gray-400 [&:empty]:before:absolute\n\t\t\t\t\t\t\t\t\t[&:empty]:before:inset-0 [&:empty]:before:flex [&:empty]:before:items-center\n\t\t\t\t\t\t\t\t\t[&:empty]:before:justify-center [&:empty]:before:text-sm [&:empty]:before:pointer-events-none\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, "<div x-show=\"open\" x-cloak class=\"fixed inset-0 bg-black/40 h-screen w-screen z-20\"><div class=\"absolute inset-x-0 top-20 flex items-center justify-center z-50\"><div @click.outside=\"open = false\" class=\"bg-white rounded-lg shadow-lg w-[26rem] p-5 relative\"><button @click=\"open = false\" class=\"absolute top-2 right-3 text-gray-400 hover:text-gray-600 cursor-pointer\">✕</button><div class=\"flex justify-center space-x-3 mb-4 border-b border-gray-200 pb-2\">test <button @click=\"tab = 'friend'\" :class=\"tab === 'friend' ? 'text-blue-600 border-b-2 border-blue-600 font-medium' : 'text-gray-500'\" class=\"pb-1 px-2\">Add Friend</button> <button @click=\"tab = 'group'\" :class=\"tab === 'group' ? 'text-blue-600 border-b-2 border-blue-600 font-medium' : 'text-gray-500'\" class=\"pb-1 px-2\">Create Group</button></div><!-- Add Friend Form --><div x-show=\"tab === 'friend'\"><h2 class=\"text-lg font-semibold text-gray-800 mb-3\">Add a Friend</h2><form hx-post=\"/chats/create/personal\" id=\"addFriendForm\" hx-target=\"closest div[x-data]\" hx-swap=\"none\" class=\"space-y-3\"><input type=\"text\" name=\"username\" placeholder=\"Enter username\" required class=\"w-full border text-black border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:outline-none\"> <button type=\"submit\" class=\"w-full bg-blue-600 hover:bg-blue-500 text-white rounded-md px-3 py-2 font-medium cursor-pointer\">Add Friend</button></form></div><!-- Create Group Form --><div x-show=\"tab === 'group'\"><h2 class=\"text-lg font-semibold text-gray-800 mb-3\">Create Group Chat</h2><form hx-post=\"/chats/create/group\" id=\"createGroupForm\" hx-target=\"#chatResult\" hx-swap=\"innerHTML\" class=\"space-y-3\"><input type=\"text\" name=\"name\" placeholder=\"Group name\" required class=\"w-full border text-black border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:outline-none\"><!-- Search --><p class=\"text-sm text-gray-600 mb-1 font-medium\">Add Users</p><div class=\"flex gap-2\"><input id=\"username-input\" type=\"text\" name=\"username\" placeholder=\"Search username...\" hx-trigger=\"keydown.enter\" hx-post=\"/chats/groups/select-user\" hx-target=\"#selectedUsers\" hx-swap=\"afterbegin\" onkeydown=\"if (event.key === 'Enter') {\n\t\t\t\t\t\t\t\t\t\t\t\tevent.preventDefault();\n\t\t\t\t\t\t\t\t\t\t\t\tconst wrapper = this.closest('div');\n\t\t\t\t\t\t\t\t\t\t\t\tconst btn = wrapper.querySelector('#add-user-btn');\n\t\t\t\t\t\t\t\t\t\t\t\tif (btn) btn.click();\n\t\t\t\t\t\t\t\t\t\t\t\tthis.value = ''; // clear after pressing Enter\n\t\t\t\t\t\t\t\t\t\t\t}\" class=\"flex-1 border text-black border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:outline-none\"> <button id=\"add-user-btn\" type=\"button\" hx-post=\"/chats/groups/select-user\" hx-include=\"#username-input\" hx-target=\"#selectedUsers\" hx-swap=\"afterbegin\" class=\"bg-blue-600 hover:bg-blue-500 text-white rounded-md px-4 py-2 font-medium cursor-pointer\">Add User</button></div><!-- Results --><!-- 🔍 Search Results Section --><div class=\"mt-3\"><p class=\"text-sm text-gray-600 mb-1 font-medium\">Friends</p><div id=\"userSearchResults\" class=\"relative min-h-10 border border-gray-200 rounded-lg p-2 text-sm text-gray-800\n\t\t\t\t\t\t\t\t\tmax-h-32 overflow-y-auto grid grid-cols-2 gap-2 bg-white shadow-inner\n\t\t\t\t\t\t\t\t\t[&:empty]:before:content-['No_results_for_this_search']\n\t\t\t\t\t\t\t\t\t[&:empty]:before:text-gray-400 [&:empty]:before:absolute\n\t\t\t\t\t\t\t\t\t[&:empty]:before:inset-0 [&:empty]:before:flex [&:empty]:before:items-center\n\t\t\t\t\t\t\t\t\t[&:empty]:before:justify-center [&:empty]:before:text-sm [&:empty]:before:pointer-events-none\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -81,7 +118,7 @@ func CreateChat(conversations []dto.ConversationInfoDTO) templ.Component {
 				}
 			}
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "</div></div><!-- 👥 Selected Users Section --><div class=\"mt-4\"><p class=\"text-sm text-gray-600 mb-1 font-medium\">Selected Users</p><div id=\"selectedUsers\" class=\"relative min-h-10 border border-gray-200 rounded-lg p-2 text-sm text-gray-800\n\t\t\t\t\t\t\t\t\tmax-h-32 overflow-y-auto grid grid-cols-2 gap-2 bg-white shadow-inner\n\t\t\t\t\t\t\t\t\t[&:empty]:before:content-['No_users_selected']\n\t\t\t\t\t\t\t\t\t[&:empty]:before:text-gray-400 [&:empty]:before:absolute\n\t\t\t\t\t\t\t\t\t[&:empty]:before:inset-0 [&:empty]:before:flex [&:empty]:before:items-center\n\t\t\t\t\t\t\t\t\t[&:empty]:before:justify-center [&:empty]:before:text-sm [&:empty]:before:pointer-events-none\"></div></div><button type=\"submit\" class=\"w-full bg-blue-600 hover:bg-blue-500 text-white rounded-md px-3 py-2 font-medium cursor-pointer\">Create Group</button></form><div id=\"chatResult\" class=\"mt-3 text-green-600\"></div></div></div></div></div>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, "</div></div><!-- 👥 Selected Users Section --><div class=\"mt-4\"><p class=\"text-sm text-gray-600 mb-1 font-medium\">Selected Users</p><div id=\"selectedUsers\" class=\"relative min-h-10 border border-gray-200 rounded-lg p-2 text-sm text-gray-800\n\t\t\t\t\t\t\t\t\tmax-h-32 overflow-y-auto grid grid-cols-2 gap-2 bg-white shadow-inner\n\t\t\t\t\t\t\t\t\t[&:empty]:before:content-['No_users_selected']\n\t\t\t\t\t\t\t\t\t[&:empty]:before:text-gray-400 [&:empty]:before:absolute\n\t\t\t\t\t\t\t\t\t[&:empty]:before:inset-0 [&:empty]:before:flex [&:empty]:before:items-center\n\t\t\t\t\t\t\t\t\t[&:empty]:before:justify-center [&:empty]:before:text-sm [&:empty]:before:pointer-events-none\"></div></div><button type=\"submit\" class=\"w-full bg-blue-600 hover:bg-blue-500 text-white rounded-md px-3 py-2 font-medium cursor-pointer\">Create Group</button></form><div id=\"chatResult\" class=\"mt-3 text-green-600\"></div></div></div></div></div>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -105,64 +142,64 @@ func SearchResult(userId, username string) templ.Component {
 			}()
 		}
 		ctx = templ.InitializeContext(ctx)
-		templ_7745c5c3_Var3 := templ.GetChildren(ctx)
-		if templ_7745c5c3_Var3 == nil {
-			templ_7745c5c3_Var3 = templ.NopComponent
+		templ_7745c5c3_Var4 := templ.GetChildren(ctx)
+		if templ_7745c5c3_Var4 == nil {
+			templ_7745c5c3_Var4 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, "<button type=\"button\" class=\"add-user flex items-center justify-between w-full text-left px-3 py-2\n           rounded-lg border border-gray-100 bg-gray-50\n           hover:bg-blue-50 hover:border-blue-200 transition group\" data-id=\"")
-		if templ_7745c5c3_Err != nil {
-			return templ_7745c5c3_Err
-		}
-		var templ_7745c5c3_Var4 string
-		templ_7745c5c3_Var4, templ_7745c5c3_Err = templ.JoinStringErrs(userId)
-		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `frontend/src/views/messaging/searchAndAdd.templ`, Line: 188, Col: 18}
-		}
-		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var4))
-		if templ_7745c5c3_Err != nil {
-			return templ_7745c5c3_Err
-		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, "\" data-name=\"")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 7, "<button type=\"button\" class=\"add-user flex items-center justify-between w-full text-left px-3 py-2\n           rounded-lg border border-gray-100 bg-gray-50\n           hover:bg-blue-50 hover:border-blue-200 transition group\" data-id=\"")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		var templ_7745c5c3_Var5 string
-		templ_7745c5c3_Var5, templ_7745c5c3_Err = templ.JoinStringErrs(username)
+		templ_7745c5c3_Var5, templ_7745c5c3_Err = templ.JoinStringErrs(userId)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `frontend/src/views/messaging/searchAndAdd.templ`, Line: 189, Col: 22}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `frontend/src/views/messaging/searchAndAdd.templ`, Line: 217, Col: 18}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var5))
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 7, "\"><div class=\"flex items-center gap-2\"><span class=\"w-6 h-6 bg-blue-500 text-white rounded-full flex items-center justify-center text-xs font-bold pointer-events-none\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, "\" data-name=\"")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		var templ_7745c5c3_Var6 string
-		templ_7745c5c3_Var6, templ_7745c5c3_Err = templ.JoinStringErrs(strings.ToUpper(string([]rune(username)[0])))
+		templ_7745c5c3_Var6, templ_7745c5c3_Err = templ.JoinStringErrs(username)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `frontend/src/views/messaging/searchAndAdd.templ`, Line: 195, Col: 50}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `frontend/src/views/messaging/searchAndAdd.templ`, Line: 218, Col: 22}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var6))
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, "</span> <span class=\"font-medium pointer-events-none\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 9, "\"><div class=\"flex items-center gap-2 overflow-hidden min-w-0\"><span class=\"w-6 h-6 shrink-0 bg-blue-500 text-white rounded-full flex items-center justify-center text-xs font-bold pointer-events-none\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		var templ_7745c5c3_Var7 string
-		templ_7745c5c3_Var7, templ_7745c5c3_Err = templ.JoinStringErrs(username)
+		templ_7745c5c3_Var7, templ_7745c5c3_Err = templ.JoinStringErrs(strings.ToUpper(string([]rune(username)[0])))
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `frontend/src/views/messaging/searchAndAdd.templ`, Line: 197, Col: 59}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `frontend/src/views/messaging/searchAndAdd.templ`, Line: 224, Col: 50}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var7))
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 9, "</span></div><!-- ✅ Right side icon area --><span class=\"status-icon hidden text-green-600 group-[.added]:block\">✓</span></button>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 10, "</span> <span class=\"font-medium pointer-events-none truncate\">")
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		var templ_7745c5c3_Var8 string
+		templ_7745c5c3_Var8, templ_7745c5c3_Err = templ.JoinStringErrs(username)
+		if templ_7745c5c3_Err != nil {
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `frontend/src/views/messaging/searchAndAdd.templ`, Line: 226, Col: 68}
+		}
+		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var8))
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 11, "</span></div><!-- ✅ Right side icon area --><span class=\"status-icon hidden text-green-600 group-[.added]:block\">✓</span></button>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -186,64 +223,64 @@ func SelectedUser(userId, username string) templ.Component {
 			}()
 		}
 		ctx = templ.InitializeContext(ctx)
-		templ_7745c5c3_Var8 := templ.GetChildren(ctx)
-		if templ_7745c5c3_Var8 == nil {
-			templ_7745c5c3_Var8 = templ.NopComponent
+		templ_7745c5c3_Var9 := templ.GetChildren(ctx)
+		if templ_7745c5c3_Var9 == nil {
+			templ_7745c5c3_Var9 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 10, "<div class=\"flex items-center justify-between px-3 py-2 rounded-lg bg-blue-50 border border-blue-200 shadow-sm \" data-id=\"")
-		if templ_7745c5c3_Err != nil {
-			return templ_7745c5c3_Err
-		}
-		var templ_7745c5c3_Var9 string
-		templ_7745c5c3_Var9, templ_7745c5c3_Err = templ.JoinStringErrs(userId)
-		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `frontend/src/views/messaging/searchAndAdd.templ`, Line: 209, Col: 18}
-		}
-		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var9))
-		if templ_7745c5c3_Err != nil {
-			return templ_7745c5c3_Err
-		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 11, "\"><span class=\"font-medium text-blue-800\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 12, "<div class=\"selected-user flex items-center justify-between px-3 py-2 rounded-lg bg-blue-50 border border-blue-200 shadow-sm \" data-id=\"")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		var templ_7745c5c3_Var10 string
-		templ_7745c5c3_Var10, templ_7745c5c3_Err = templ.JoinStringErrs(username)
+		templ_7745c5c3_Var10, templ_7745c5c3_Err = templ.JoinStringErrs(userId)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `frontend/src/views/messaging/searchAndAdd.templ`, Line: 211, Col: 52}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `frontend/src/views/messaging/searchAndAdd.templ`, Line: 238, Col: 18}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var10))
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 12, "</span> <button type=\"button\" class=\"remove-user text-red-500 hover:text-red-700 transition\" data-id=\"")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 13, "\"><span class=\"font-medium text-blue-800\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		var templ_7745c5c3_Var11 string
-		templ_7745c5c3_Var11, templ_7745c5c3_Err = templ.JoinStringErrs(userId)
+		templ_7745c5c3_Var11, templ_7745c5c3_Err = templ.JoinStringErrs(username)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `frontend/src/views/messaging/searchAndAdd.templ`, Line: 215, Col: 19}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `frontend/src/views/messaging/searchAndAdd.templ`, Line: 240, Col: 52}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var11))
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 13, "\">✕</button> <input type=\"hidden\" name=\"user_ids\" value=\"")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 14, "</span> <button type=\"button\" class=\"remove-user text-red-500 hover:text-red-700 transition cursor-pointer\" data-id=\"")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		var templ_7745c5c3_Var12 string
 		templ_7745c5c3_Var12, templ_7745c5c3_Err = templ.JoinStringErrs(userId)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `frontend/src/views/messaging/searchAndAdd.templ`, Line: 219, Col: 53}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `frontend/src/views/messaging/searchAndAdd.templ`, Line: 244, Col: 19}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var12))
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 14, "\"></div>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 15, "\">✕</button> <input type=\"hidden\" name=\"user_ids\" value=\"")
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		var templ_7745c5c3_Var13 string
+		templ_7745c5c3_Var13, templ_7745c5c3_Err = templ.JoinStringErrs(userId)
+		if templ_7745c5c3_Err != nil {
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `frontend/src/views/messaging/searchAndAdd.templ`, Line: 248, Col: 53}
+		}
+		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var13))
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, "\"></div>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

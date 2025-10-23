@@ -2,12 +2,11 @@
 - name: Setup Artifact Registry pull access on Kubernetes cluster
   hosts: master
   become: yes
+  vars_files:
+    - ./global_vars.yml
   vars:
-    gcp_project: "agisit-2526-website-1117011"
-    gcp_region: "europe-west1"
     sa_name: "k8s-artifact-reader"
     sa_display_name: "Kubernetes Artifact Registry Reader"
-    admin_key_local: "/root/infra/credentials/admin-agisit-2526-website-1117011-36d0289a9692.json"   # path on your Ansible control host
     sa_key_file: "/tmp/artifact-sa-key.json"
     kube_secret_name: "artifact-registry-key"
     kube_namespace: "default"
@@ -15,7 +14,7 @@
   tasks:
     - name: Copy admin service account key to master
       copy:
-        src: "{{ admin_key_local }}"
+        src: "{{ local_admin_keyfile }}"
         dest: "/tmp/admin-key.json"
         mode: "0600"
 
@@ -34,8 +33,8 @@
 
     - name: Grant Artifact Registry reader role to service account
       shell: |
-        gcloud projects add-iam-policy-binding {{ gcp_project }} \
-          --member="serviceAccount:{{ sa_name }}@{{ gcp_project }}.iam.gserviceaccount.com" \
+        gcloud projects add-iam-policy-binding {{ project_id }} \
+          --member="serviceAccount:{{ sa_name }}@{{ project_id }}.iam.gserviceaccount.com" \
           --role="roles/artifactregistry.reader" --quiet
       args:
         executable: /bin/bash
@@ -43,7 +42,7 @@
     - name: Create key for Artifact Registry reader service account
       shell: |
         gcloud iam service-accounts keys create {{ sa_key_file }} \
-          --iam-account="{{ sa_name }}@{{ gcp_project }}.iam.gserviceaccount.com"
+          --iam-account="{{ sa_name }}@{{ project_id }}.iam.gserviceaccount.com"
       args:
         executable: /bin/bash
 

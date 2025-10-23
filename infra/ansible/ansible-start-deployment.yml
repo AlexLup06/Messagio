@@ -26,6 +26,12 @@
       args:
         chdir: /home/ubuntu/kubernetes/
 
+    - name: Apply PersistentVolumes for PostgreSQL (static disks)
+      shell: |
+        kubectl apply -f /home/ubuntu/kubernetes/persistent-volumes/
+      args:
+        chdir: /home/ubuntu/kubernetes/
+
     - name: Deploy Postgres databases
       shell: |
         kubectl apply -f /home/ubuntu/kubernetes/databases/

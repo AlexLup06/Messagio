@@ -4,9 +4,10 @@ import (
 	"messaging-app/services/shared/helpers/ctxHelpers"
 	"messaging-app/services/shared/helpers/timeHelper"
 	"messaging-app/services/shared/proto"
+	"strconv"
 )
 
-templ MessagesContainer(messages []*proto.Message, conversationId, userId, firstUnreadMessageId string, idToUsername map[string]string,
+templ MessagesContainer(messages []*proto.Message, conversationId, userId, firstUnreadMessageId string, idToUsername map[string]string, isGroup bool,
 ) {
 	<div
 		id="messages"
@@ -37,16 +38,16 @@ templ MessagesContainer(messages []*proto.Message, conversationId, userId, first
 				}
 			});
 		"
-		hx-get={ "/chats/" + conversationId + "/messages/latest" }
+		hx-get={ "/chats/" + conversationId + "/messages/latest?isGroup=" + strconv.FormatBool(isGroup) }
 		hx-trigger="every 20s"
 		hx-vals='js:{ lastMessageId: document.querySelector("#messages .message:last-child")?.dataset.id }'
 		hx-swap="beforeend"
 	>
-		@Messages(messages, userId, firstUnreadMessageId, idToUsername)
+		@Messages(messages, userId, firstUnreadMessageId, idToUsername, isGroup)
 	</div>
 }
 
-templ Messages(messages []*proto.Message, userId, firstUnreadMessageId string, idToUsername map[string]string) {
+templ Messages(messages []*proto.Message, userId, firstUnreadMessageId string, idToUsername map[string]string, isGroup bool) {
 	for _,message := range messages {
 		if message.Id==firstUnreadMessageId {
 			<div id="unread-messages-banner" class="flex items-center my-4">
@@ -55,11 +56,18 @@ templ Messages(messages []*proto.Message, userId, firstUnreadMessageId string, i
 				<div class="flex-1 h-px bg-blue-200"></div>
 			</div>
 		}
-		@Message(message.Id, message.Content, timeHelper.FormatMessageTime(message.CreatedAt), idToUsername[message.SenderId], message.SenderId, message.SenderId == userId)
+		@Message(message.Id,
+			message.Content,
+			timeHelper.FormatMessageTime(message.CreatedAt),
+			idToUsername[message.SenderId],
+			message.SenderId,
+			message.SenderId == userId,
+			isGroup,
+		)
 	}
 }
 
-templ Message(messageId, content, time, senderName, senderId string, isSender bool) {
+templ Message(messageId, content, time, senderName, senderId string, isSender, isGroup bool) {
 	{{ userId, _ := ctxHelpers.UserIdCtx(ctx) }}
 	<div
 		class={
@@ -76,7 +84,7 @@ templ Message(messageId, content, time, senderName, senderId string, isSender bo
 				templ.KV("rounded-br-none", isSender),
 			}
 		>
-			if userId!= senderId {
+			if userId!= senderId && isGroup {
 				<p class="text-xs text-blue-400 text-left mt-1">{ senderName }</p>
 			}
 			<p class="whitespace-pre-wrap break-words">{ content }</p>

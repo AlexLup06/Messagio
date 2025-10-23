@@ -25,12 +25,14 @@ func GetConversations(
 	contactIdByConvoId := make(map[string]string)
 
 	for _, convo := range resp.Conversations {
+
 		if convo.IsGroup {
 			// group chat — name already known
 			conversations = append(conversations, dto.ConversationInfoDTO{
 				Name:           convo.Name,
 				ConversationId: convo.Id,
 				HasNewMessages: convo.HasUnreadMessages,
+				IsGroup:        true,
 			})
 			continue
 		}
@@ -53,6 +55,7 @@ func GetConversations(
 			ConversationId: convo.Id,
 			HasNewMessages: convo.HasUnreadMessages,
 			ParticipantId:  otherUserId,
+			IsGroup:        false,
 		})
 	}
 

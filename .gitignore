@@ -1,3 +1,3 @@
-kubernetes/config/app-secrets.yaml
+infra/kubernetes/config/app-secrets.yaml
 *.env
-credentials/*
+infra/ansible/credentials/*

@@ -14,10 +14,18 @@ spec:
       labels:
         app: frontend
     spec:
-      nodeSelector:
-        role: app
+      affinity:
+        nodeAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              preference:
+                matchExpressions:
+                  - key: role
+                    operator: In
+                    values:
+                      - app
       imagePullSecrets:
-        - name: artifact-registry-key 
+        - name: artifact-registry-key
       containers:
         - name: frontend
           image: europe-west1-docker.pkg.dev/agisit-2526-website-1117011/microservices/frontend:latest

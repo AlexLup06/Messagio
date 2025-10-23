@@ -13,8 +13,16 @@ spec:
       labels:
         app: postgres-messaging
     spec:
-      nodeSelector:
-        role: database
+      affinity:
+        nodeAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              preference:
+                matchExpressions:
+                  - key: role
+                    operator: In
+                    values:
+                      - database
       containers:
         - name: postgres
           image: postgres:16.2
@@ -24,7 +32,7 @@ spec:
             - configMapRef:
                 name: app-config
             - secretRef:
-                name: app-secrets          
+                name: app-secrets
           env:
             - name: POSTGRES_PASSWORD
               valueFrom:
@@ -56,4 +64,4 @@ spec:
           requests:
             storage: 2Gi
         # Optional: uncomment for SSD-backed persistent disks
-        storageClassName: standard
+        storageClassName: manual

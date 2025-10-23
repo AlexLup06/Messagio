@@ -1,4 +1,4 @@
-all: npm-install webpack tailwind compress-static-files convert-blog
+all: npm-install webpack tailwind compress-static-files
 
 DOCKER_COMPOSE_DEV = docker compose -f docker-compose.dev.yaml
 npm-install:

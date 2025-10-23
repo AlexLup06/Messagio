@@ -27,6 +27,13 @@ func (u *userDb) CreateUser(ctx context.Context, user domain.User) (domain.User,
 		return existingUser, customErrors.ErrEmailExists
 	}
 
+	var existingUserUsername domain.User
+	err = db.Model(domain.User{}).Where("username = ?", user.Username).First(&existingUserUsername).Error
+
+	if err == nil {
+		return existingUser, customErrors.ErrEmailExists
+	}
+
 	err = db.Model(domain.User{}).Create(&user).Error
 
 	if err != nil {

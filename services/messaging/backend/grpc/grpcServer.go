@@ -20,16 +20,20 @@ type GRPCMessagingServer struct {
 	messagingpb.UnimplementedMessagingServiceServer
 	messageService      *service.MessageService
 	conversationService *service.ConversationService
+	participantService  *service.ParticipantService
 }
 
 // constructor
 func NewGRPCMessagingServer(
 	messageService *service.MessageService,
 	conversationService *service.ConversationService,
+	participantService *service.ParticipantService,
+
 ) *GRPCMessagingServer {
 	return &GRPCMessagingServer{
 		messageService:      messageService,
 		conversationService: conversationService,
+		participantService:  participantService,
 	}
 }
 
@@ -65,7 +69,6 @@ func (s *GRPCMessagingServer) GetUserConversations(ctx context.Context, req *mes
 		return nil, err
 	}
 
-	// TODO: For each convo check if we have new messages
 	convoUnreadInfo, err := s.conversationService.GetUnreadInfoForUser(ctx, userId)
 	if err != nil {
 		return nil, err
@@ -207,10 +210,52 @@ func (s *GRPCMessagingServer) GetNewMessages(ctx context.Context, req *messaging
 	return resp, nil
 }
 
+func (s *GRPCMessagingServer) AddUserToGroup(
+	ctx context.Context,
+	req *messagingpb.AddUserToGroupRequest,
+) (*messagingpb.AddUserToGroupResponse, error) {
+
+	convoID := req.GetConversationId()
+	userID := req.GetUserId()
+
+	// 🧩 1. Add the user to the conversation via ParticipantService
+	err := s.participantService.AddUserToConversation(ctx, convoID, userID)
+	if err != nil {
+		return nil, err
+	}
+
+	// 🧩 2. Retrieve updated conversation
+	convo, err := s.conversationService.GetConversationByID(ctx, convoID)
+	if err != nil {
+		return nil, err
+	}
+
+	// 🧩 3. Map domain → proto
+	name := ""
+	if convo.Name != nil {
+		name = *convo.Name
+	}
+
+	participantUserIds := []string{}
+	for _, p := range convo.Participants {
+		participantUserIds = append(participantUserIds, p.UserID)
+	}
+
+	return &messagingpb.AddUserToGroupResponse{
+		Conversation: &messagingpb.Conversation{
+			Id:                 convo.ID,
+			Name:               name,
+			ParticipantUserIds: participantUserIds,
+			IsGroup:            convo.IsGroup,
+		},
+	}, nil
+}
+
 // run server
 func RunGRPCServer(
 	messageService *service.MessageService,
 	conversationService *service.ConversationService,
+	participantService *service.ParticipantService,
 	contextDb repository.ContextDb,
 
 ) error {
@@ -224,7 +269,7 @@ func RunGRPCServer(
 	}
 
 	grpcServer := grpc.NewServer(serverOpts...)
-	messagingpb.RegisterMessagingServiceServer(grpcServer, NewGRPCMessagingServer(messageService, conversationService))
+	messagingpb.RegisterMessagingServiceServer(grpcServer, NewGRPCMessagingServer(messageService, conversationService, participantService))
 
 	log.Println("🚀 gRPC server running on :9090")
 	return grpcServer.Serve(lis)

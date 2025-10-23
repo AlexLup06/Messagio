@@ -39,7 +39,6 @@
       delay: 10
       changed_when: false
 
-
     - name: Get the token for joining the worker nodes
       shell: kubeadm token create --print-join-command
       register: kubernetes_join_command

@@ -1,0 +1,11 @@
+# add you project id
+project_id: "agisit-2526-website-1117011"
+
+# add your admin service account email
+admin_sa_email: "thisisadmin@agisit-2526-website-1117011.iam.gserviceaccount.com"
+
+# add the name of the json key for the admin SA
+local_admin_keyfile: "/root/infra/credentials/admin-agisit-2526-website-1117011-36d0289a9692.json"
+
+# specify the region of your deployment
+gcp_region: "europe-west1"

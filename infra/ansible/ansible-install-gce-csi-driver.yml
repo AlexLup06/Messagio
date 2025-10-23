@@ -3,9 +3,9 @@
   hosts: master
   become: yes
   gather_facts: no
-
+  vars_files:
+    - ./global_vars.yml
   vars:
-    project_id: "agisit-2526-website-1117011"
     gce_pd_sa_name: "my-gce-pd-csi-sa"
     gce_pd_sa_dir: "/root/gce-pd-sa-creds"
     gce_pd_sa_email: "{{ gce_pd_sa_name }}@{{ project_id }}.iam.gserviceaccount.com"
@@ -48,7 +48,6 @@
           - "Active service account: {{ active_account.stdout }}"
           - "Using project: {{ project_id }}"
 
-
     - name: Deploy GCE PD CSI Driver
       shell: |
         cd {{ driver_repo_dir }}/deploy/kubernetes
@@ -72,4 +71,3 @@
           - "Version: {{ driver_version }}"
           - "Output:"
           - "{{ deploy_result.stdout_lines }}"
-

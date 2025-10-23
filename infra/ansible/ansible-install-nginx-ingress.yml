@@ -1,9 +1,9 @@
 ---
-- name: Install and configure NGINX Ingress Controller on Kubernetes (NodePort - Bare Metal)
+- name: Install and configure NGINX Ingress Controller on Kubernetes (Bare Metal - DaemonSet)
   hosts: master
   become: yes
   vars:
-    ingress_manifest_url: "https://raw.githubusercontent.com/kubernetes/ingress-nginx/main/deploy/static/provider/cloud/deploy.yaml"
+    ingress_manifest_url: "https://raw.githubusercontent.com/kubernetes/ingress-nginx/main/deploy/static/provider/baremetal/deploy.yaml"
     ingress_namespace: "ingress-nginx"
 
   tasks:
@@ -13,7 +13,7 @@
       failed_when: kube_status.rc != 0
       changed_when: false
 
-    - name: Apply NGINX Ingress Controller manifest
+    - name: Apply NGINX Ingress Controller DaemonSet manifest (bare metal)
       shell: |
         kubectl apply -f {{ ingress_manifest_url }}
       args:
@@ -21,7 +21,7 @@
       register: ingress_apply
       changed_when: "'created' in ingress_apply.stdout or 'configured' in ingress_apply.stdout"
 
-    - name: Wait for Ingress Controller pods to be ready
+    - name: Wait for all Ingress Controller pods to be ready
       shell: |
         kubectl -n {{ ingress_namespace }} get pods -l app.kubernetes.io/component=controller \
         -o jsonpath='{.items[*].status.containerStatuses[*].ready}'
@@ -31,38 +31,6 @@
       delay: 10
       changed_when: false
 
-    - name: Patch Ingress Controller service type to NodePort (bare-metal access)
-      shell: |
-        kubectl patch svc ingress-nginx-controller -n {{ ingress_namespace }} -p '{
-          "spec": {
-            "type": "NodePort",
-            "ports": [
-              {"port":80,"nodePort":30080,"protocol":"TCP","name":"http"},
-              {"port":443,"nodePort":30443,"protocol":"TCP","name":"https"}
-            ]
-          }
-        }'
-      args:
-        executable: /bin/bash
-      register: ingress_patch
-      changed_when: "'patched' in ingress_patch.stdout or 'configured' in ingress_patch.stdout"
-
-    - name: Label worker2 node for ingress scheduling
-      shell: |
-        kubectl label node worker2 ingress=nginx --overwrite
-      register: label_result
-      changed_when: "'labeled' in label_result.stdout or 'updated' in label_result.stdout"
-
-    - name: Patch Ingress controller Deployment to run on worker2
-      shell: |
-        kubectl patch deployment ingress-nginx-controller -n {{ ingress_namespace }} \
-          --type='json' \
-          -p='[{"op": "add", "path": "/spec/template/spec/nodeSelector", "value": {"ingress": "nginx"}}]'
-      args:
-        executable: /bin/bash
-      register: patch_controller
-      changed_when: "'patched' in patch_controller.stdout or 'configured' in patch_controller.stdout"
-
     - name: Display ingress-nginx service info
       command: kubectl get svc -n {{ ingress_namespace }}
       register: ingress_svc
@@ -71,6 +39,7 @@
     - name: Show final status and access instructions
       debug:
         msg:
-          - "NGINX Ingress Controller deployed successfully on NodePort!"
+          - "NGINX Ingress Controller (DaemonSet) deployed successfully!"
           - "{{ ingress_svc.stdout }}"
-          - "Controller pinned to: worker2 (label ingress=nginx)"
+          - "Ingress reachable on http://<any-worker-ip>:30080"
+          - "Ingress namespace: {{ ingress_namespace }}"

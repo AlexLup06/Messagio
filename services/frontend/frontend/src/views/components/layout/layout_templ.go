@@ -8,6 +8,8 @@ package layout
 import "github.com/a-h/templ"
 import templruntime "github.com/a-h/templ/runtime"
 
+import "messaging-app/services/frontend/frontend/src/views/components/toast"
+
 func Layout() templ.Component {
 	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
 		templ_7745c5c3_W, ctx := templ_7745c5c3_Input.Writer, templ_7745c5c3_Input.Context
@@ -29,7 +31,7 @@ func Layout() templ.Component {
 			templ_7745c5c3_Var1 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<!doctype html><html lang=\"en\"><head><title>Go Starter</title><meta charset=\"UTF-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\"><meta name=\"description\" content=\"This helps you to quickly get going.\"><meta property=\"og:site_name\" content=\"Go Starter\"><link rel=\"stylesheet\" href=\"/static/css/tailwind.css\"><link rel=\"preload\" href=\"/static/public/fonts/FunnelSans-VariableFont_wght.ttf\" as=\"font\" type=\"font/ttf\" crossorigin=\"anonymous\"><style>\n\t\t\t\t@font-face {\n\t\t\t\t\tfont-family: 'FunnelSans';\n\t\t\t\t\tsrc: url('/static/public/fonts/FunnelSans-VariableFont_wght.ttf') format('opentype');\n\t\t\t\t\tfont-display: swap;\n\t\t\t\t}\n\t\t\t\tbody {\n\t\t\t\t\tfont-family: 'FunnelSans', Arial, sans-serif;\n\t\t\t\t}\n\t\t\t</style><script type=\"application/ld+json\">\n\t\t\t{\n\t\t\t\t\"@context\": \"https://schema.org\",\n\t\t\t\t\"@type\": \"WebSite\",\n\t\t\t\t\"name\": \"Go Starter\",\n\t\t\t\t\"url\": \"https://example.com\",\n\t\t\t}\n\t\t\t</script><script src=\"/static/js/htmx.min.js\" defer></script><script src=\"/static/js/alpine.min.js\" defer></script><script src=\"/static/js/bundle.js\" defer></script></head><body class=\"m-0\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<!doctype html><html lang=\"en\"><head><title>Go Starter</title><meta charset=\"UTF-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\"><meta name=\"description\" content=\"This helps you to quickly get going.\"><meta property=\"og:site_name\" content=\"Go Starter\"><link rel=\"stylesheet\" href=\"/static/css/tailwind.css\"><link rel=\"preload\" href=\"/static/public/fonts/FunnelSans-VariableFont_wght.ttf\" as=\"font\" type=\"font/ttf\" crossorigin=\"anonymous\"><style>\n\t\t\t\t@font-face {\n\t\t\t\t\tfont-family: 'FunnelSans';\n\t\t\t\t\tsrc: url('/static/public/fonts/FunnelSans-VariableFont_wght.ttf') format('opentype');\n\t\t\t\t\tfont-display: swap;\n\t\t\t\t}\n\t\t\t\tbody {\n\t\t\t\t\tfont-family: 'FunnelSans', Arial, sans-serif;\n\t\t\t\t}\n\t\t\t</style><script type=\"application/ld+json\">\n\t\t\t{\n\t\t\t\t\"@context\": \"https://schema.org\",\n\t\t\t\t\"@type\": \"WebSite\",\n\t\t\t\t\"name\": \"Go Starter\",\n\t\t\t\t\"url\": \"https://example.com\",\n\t\t\t}\n\t\t\t</script><script src=\"/static/js/htmx.min.js\" defer></script><script src=\"/static/js/alpine.min.js\" defer></script><script src=\"/static/js/bundle.js\" defer></script></head><body class=\"m-0\"><div id=\"body-dup\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -37,7 +39,15 @@ func Layout() templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, "</body></html>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, "</div>")
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		templ_7745c5c3_Err = toast.ToastWrapper().Render(ctx, templ_7745c5c3_Buffer)
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "</body></html>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

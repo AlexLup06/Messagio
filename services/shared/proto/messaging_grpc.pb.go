@@ -25,6 +25,7 @@ const (
 	MessagingService_GetActiveConversation_FullMethodName = "/messaging.v1.MessagingService/GetActiveConversation"
 	MessagingService_GetConversationName_FullMethodName   = "/messaging.v1.MessagingService/GetConversationName"
 	MessagingService_GetNewMessages_FullMethodName        = "/messaging.v1.MessagingService/GetNewMessages"
+	MessagingService_AddUserToGroup_FullMethodName        = "/messaging.v1.MessagingService/AddUserToGroup"
 )
 
 // MessagingServiceClient is the client API for MessagingService service.
@@ -37,6 +38,7 @@ type MessagingServiceClient interface {
 	GetActiveConversation(ctx context.Context, in *GetActiveConversationRequest, opts ...grpc.CallOption) (*GetActiveConversationResponse, error)
 	GetConversationName(ctx context.Context, in *GetConversationNameRequest, opts ...grpc.CallOption) (*GetConversationNameResponse, error)
 	GetNewMessages(ctx context.Context, in *GetNewMessagesRequest, opts ...grpc.CallOption) (*GetNewMessagesResponse, error)
+	AddUserToGroup(ctx context.Context, in *AddUserToGroupRequest, opts ...grpc.CallOption) (*AddUserToGroupResponse, error)
 }
 
 type messagingServiceClient struct {
@@ -107,6 +109,16 @@ func (c *messagingServiceClient) GetNewMessages(ctx context.Context, in *GetNewM
 	return out, nil
 }
 
+func (c *messagingServiceClient) AddUserToGroup(ctx context.Context, in *AddUserToGroupRequest, opts ...grpc.CallOption) (*AddUserToGroupResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(AddUserToGroupResponse)
+	err := c.cc.Invoke(ctx, MessagingService_AddUserToGroup_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // MessagingServiceServer is the server API for MessagingService service.
 // All implementations must embed UnimplementedMessagingServiceServer
 // for forward compatibility.
@@ -117,6 +129,7 @@ type MessagingServiceServer interface {
 	GetActiveConversation(context.Context, *GetActiveConversationRequest) (*GetActiveConversationResponse, error)
 	GetConversationName(context.Context, *GetConversationNameRequest) (*GetConversationNameResponse, error)
 	GetNewMessages(context.Context, *GetNewMessagesRequest) (*GetNewMessagesResponse, error)
+	AddUserToGroup(context.Context, *AddUserToGroupRequest) (*AddUserToGroupResponse, error)
 	mustEmbedUnimplementedMessagingServiceServer()
 }
 
@@ -144,6 +157,9 @@ func (UnimplementedMessagingServiceServer) GetConversationName(context.Context, 
 }
 func (UnimplementedMessagingServiceServer) GetNewMessages(context.Context, *GetNewMessagesRequest) (*GetNewMessagesResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method GetNewMessages not implemented")
+}
+func (UnimplementedMessagingServiceServer) AddUserToGroup(context.Context, *AddUserToGroupRequest) (*AddUserToGroupResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method AddUserToGroup not implemented")
 }
 func (UnimplementedMessagingServiceServer) mustEmbedUnimplementedMessagingServiceServer() {}
 func (UnimplementedMessagingServiceServer) testEmbeddedByValue()                          {}
@@ -274,6 +290,24 @@ func _MessagingService_GetNewMessages_Handler(srv interface{}, ctx context.Conte
 	return interceptor(ctx, in, info, handler)
 }
 
+func _MessagingService_AddUserToGroup_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(AddUserToGroupRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MessagingServiceServer).AddUserToGroup(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MessagingService_AddUserToGroup_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MessagingServiceServer).AddUserToGroup(ctx, req.(*AddUserToGroupRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // MessagingService_ServiceDesc is the grpc.ServiceDesc for MessagingService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -304,6 +338,10 @@ var MessagingService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "GetNewMessages",
 			Handler:    _MessagingService_GetNewMessages_Handler,
+		},
+		{
+			MethodName: "AddUserToGroup",
+			Handler:    _MessagingService_AddUserToGroup_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

@@ -11,10 +11,10 @@ for file in \
   ansible-install-nginx-ingress.yml \
   ansible-setup-gcepd.yml \
   ansible-install-gce-csi-driver.yml \
-  ansible-create-standard-storageclass.yml \
   ansible-setup-artifact-pull-access.yml \
   ansible-start-deployment.yml \
-
+  ansible-install-monitoring.yml
+do
   echo -e "\nRunning $file ..."
   ansible-playbook "$file"
   echo -e "\nCompleted $file\n---------------------------------------------"

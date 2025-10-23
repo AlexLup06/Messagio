@@ -12,9 +12,10 @@ import (
 	"messaging-app/services/shared/helpers/ctxHelpers"
 	"messaging-app/services/shared/helpers/timeHelper"
 	"messaging-app/services/shared/proto"
+	"strconv"
 )
 
-func MessagesContainer(messages []*proto.Message, conversationId, userId, firstUnreadMessageId string, idToUsername map[string]string,
+func MessagesContainer(messages []*proto.Message, conversationId, userId, firstUnreadMessageId string, idToUsername map[string]string, isGroup bool,
 ) templ.Component {
 	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
 		templ_7745c5c3_W, ctx := templ_7745c5c3_Input.Writer, templ_7745c5c3_Input.Context
@@ -41,9 +42,9 @@ func MessagesContainer(messages []*proto.Message, conversationId, userId, firstU
 			return templ_7745c5c3_Err
 		}
 		var templ_7745c5c3_Var2 string
-		templ_7745c5c3_Var2, templ_7745c5c3_Err = templ.JoinStringErrs("/chats/" + conversationId + "/messages/latest")
+		templ_7745c5c3_Var2, templ_7745c5c3_Err = templ.JoinStringErrs("/chats/" + conversationId + "/messages/latest?isGroup=" + strconv.FormatBool(isGroup))
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `frontend/src/views/messaging/messages.templ`, Line: 40, Col: 58}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `frontend/src/views/messaging/messages.templ`, Line: 41, Col: 97}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var2))
 		if templ_7745c5c3_Err != nil {
@@ -53,7 +54,7 @@ func MessagesContainer(messages []*proto.Message, conversationId, userId, firstU
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = Messages(messages, userId, firstUnreadMessageId, idToUsername).Render(ctx, templ_7745c5c3_Buffer)
+		templ_7745c5c3_Err = Messages(messages, userId, firstUnreadMessageId, idToUsername, isGroup).Render(ctx, templ_7745c5c3_Buffer)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -65,7 +66,7 @@ func MessagesContainer(messages []*proto.Message, conversationId, userId, firstU
 	})
 }
 
-func Messages(messages []*proto.Message, userId, firstUnreadMessageId string, idToUsername map[string]string) templ.Component {
+func Messages(messages []*proto.Message, userId, firstUnreadMessageId string, idToUsername map[string]string, isGroup bool) templ.Component {
 	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
 		templ_7745c5c3_W, ctx := templ_7745c5c3_Input.Writer, templ_7745c5c3_Input.Context
 		if templ_7745c5c3_CtxErr := ctx.Err(); templ_7745c5c3_CtxErr != nil {
@@ -97,7 +98,14 @@ func Messages(messages []*proto.Message, userId, firstUnreadMessageId string, id
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = Message(message.Id, message.Content, timeHelper.FormatMessageTime(message.CreatedAt), idToUsername[message.SenderId], message.SenderId, message.SenderId == userId).Render(ctx, templ_7745c5c3_Buffer)
+			templ_7745c5c3_Err = Message(message.Id,
+				message.Content,
+				timeHelper.FormatMessageTime(message.CreatedAt),
+				idToUsername[message.SenderId],
+				message.SenderId,
+				message.SenderId == userId,
+				isGroup,
+			).Render(ctx, templ_7745c5c3_Buffer)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -106,7 +114,7 @@ func Messages(messages []*proto.Message, userId, firstUnreadMessageId string, id
 	})
 }
 
-func Message(messageId, content, time, senderName, senderId string, isSender bool) templ.Component {
+func Message(messageId, content, time, senderName, senderId string, isSender, isGroup bool) templ.Component {
 	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
 		templ_7745c5c3_W, ctx := templ_7745c5c3_Input.Writer, templ_7745c5c3_Input.Context
 		if templ_7745c5c3_CtxErr := ctx.Err(); templ_7745c5c3_CtxErr != nil {
@@ -156,7 +164,7 @@ func Message(messageId, content, time, senderName, senderId string, isSender boo
 		var templ_7745c5c3_Var7 string
 		templ_7745c5c3_Var7, templ_7745c5c3_Err = templ.JoinStringErrs(messageId)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `frontend/src/views/messaging/messages.templ`, Line: 70, Col: 21}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `frontend/src/views/messaging/messages.templ`, Line: 78, Col: 21}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var7))
 		if templ_7745c5c3_Err != nil {
@@ -191,7 +199,7 @@ func Message(messageId, content, time, senderName, senderId string, isSender boo
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		if userId != senderId {
+		if userId != senderId && isGroup {
 			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 11, "<p class=\"text-xs text-blue-400 text-left mt-1\">")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
@@ -199,7 +207,7 @@ func Message(messageId, content, time, senderName, senderId string, isSender boo
 			var templ_7745c5c3_Var10 string
 			templ_7745c5c3_Var10, templ_7745c5c3_Err = templ.JoinStringErrs(senderName)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `frontend/src/views/messaging/messages.templ`, Line: 80, Col: 64}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `frontend/src/views/messaging/messages.templ`, Line: 88, Col: 64}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var10))
 			if templ_7745c5c3_Err != nil {
@@ -217,7 +225,7 @@ func Message(messageId, content, time, senderName, senderId string, isSender boo
 		var templ_7745c5c3_Var11 string
 		templ_7745c5c3_Var11, templ_7745c5c3_Err = templ.JoinStringErrs(content)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `frontend/src/views/messaging/messages.templ`, Line: 82, Col: 55}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `frontend/src/views/messaging/messages.templ`, Line: 90, Col: 55}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var11))
 		if templ_7745c5c3_Err != nil {
@@ -230,7 +238,7 @@ func Message(messageId, content, time, senderName, senderId string, isSender boo
 		var templ_7745c5c3_Var12 string
 		templ_7745c5c3_Var12, templ_7745c5c3_Err = templ.JoinStringErrs(time)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `frontend/src/views/messaging/messages.templ`, Line: 83, Col: 58}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `frontend/src/views/messaging/messages.templ`, Line: 91, Col: 58}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var12))
 		if templ_7745c5c3_Err != nil {

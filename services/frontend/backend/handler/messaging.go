@@ -3,6 +3,7 @@ package handler
 import (
 	"fmt"
 	"messaging-app/services/frontend/backend/service"
+	"messaging-app/services/frontend/frontend/src/views/components/toast"
 	"messaging-app/services/frontend/frontend/src/views/messaging"
 	"messaging-app/services/shared/helpers/ctxHelpers"
 	"messaging-app/services/shared/helpers/render"
@@ -43,6 +44,8 @@ func (m *MessagingHandler) Routes() {
 	m.router.GET("/chats/updates", m.conversationUpdatesGET)
 	m.router.POST("/chats/:conversationId/message", m.sendMessagePOST)
 
+	m.router.POST("/chats/groups/select-user", m.addSelectedUseroGroupCreationPOST)
+	m.router.POST("/chats/groups/add-user", m.addUserToGroupPOST)
 	m.router.POST("/chats/create/personal", m.createChatPOST)
 	m.router.POST("/chats/create/group", m.createGroupPOST)
 }
@@ -63,6 +66,10 @@ func (m *MessagingHandler) conversationsGET(ctx *gin.Context) {
 	if err != nil {
 		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
+	}
+
+	for _, convo := range conversations {
+		fmt.Println(convo.IsGroup)
 	}
 
 	render.Render(ctx, 200, messaging.Chats(username, conversations, messaging.EmptyChat(), ""))
@@ -108,7 +115,7 @@ func (m *MessagingHandler) currentConversationGET(ctx *gin.Context) {
 		UserIds: participantIDs,
 	})
 	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		render.Render(ctx, 400, toast.ToastMessage("error", "Error fetching usernames. Try reloading."))
 		return
 	}
 
@@ -134,7 +141,7 @@ func (m *MessagingHandler) currentConversationGET(ctx *gin.Context) {
 	}
 
 	if ctxHelpers.IsHtmx(ctx) {
-		render.Render(ctx, 200, messaging.ChatSection(
+		chatSection := messaging.ChatSection(
 			firstUnreadMessageId,
 			respActConv.GetMessages(),
 			userId,
@@ -143,13 +150,14 @@ func (m *MessagingHandler) currentConversationGET(ctx *gin.Context) {
 			conversation.GetIsGroup(),
 			usernames,
 			userIdToUsername,
-		))
+		)
+		render.Render(ctx, 200, chatSection)
 		return
 	}
 
 	conversations, err := service.GetConversations(ctx, m.messagingClient, m.authClient, userId)
 	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		render.Render(ctx, 400, toast.ToastMessage("error", "Could not fetch chat. Try reloading."))
 		return
 	}
 
@@ -192,8 +200,8 @@ func (m *MessagingHandler) createChatPOST(ctx *gin.Context) {
 	})
 
 	if err != nil {
-		fmt.Printf("User does not exist\n")
-		ctx.Status(405)
+		render.Render(ctx, 400, toast.ToastMessage("error", "User with that username does not exist."))
+		ctx.Status(400)
 		return
 	}
 
@@ -208,12 +216,11 @@ func (m *MessagingHandler) createChatPOST(ctx *gin.Context) {
 		Name:    "",
 		UserIds: []string{userId, friendUserId},
 	})
-
 	if err != nil {
-		fmt.Printf("convo already exists\n")
-		ctx.Status(406)
+		render.Render(ctx, 400, toast.ToastMessage("error", "Chat with that user already exists"))
 		return
 	}
+
 	ctx.Writer.Header().Set("HX-Redirect", "/chats/"+createConvResp.Conversation.Id)
 	ctx.Status(http.StatusFound)
 }
@@ -232,8 +239,7 @@ func (m *MessagingHandler) createGroupPOST(ctx *gin.Context) {
 	}
 
 	if createGroupRequest.Name == "" {
-		fmt.Printf("\n\n\ngroup needs a name\n\n\n\n\n")
-		ctx.Status(406)
+		render.Render(ctx, 400, toast.ToastMessage("error", "A group needs a name!"))
 		return
 	}
 
@@ -247,8 +253,8 @@ func (m *MessagingHandler) createGroupPOST(ctx *gin.Context) {
 	})
 
 	if err != nil {
-		fmt.Printf("convo already exists\n")
-		ctx.Status(406)
+		render.Render(ctx, 400, toast.ToastMessage("error", "Error creating group"))
+
 		return
 	}
 
@@ -259,6 +265,7 @@ func (m *MessagingHandler) createGroupPOST(ctx *gin.Context) {
 func (m *MessagingHandler) newMessagesGET(ctx *gin.Context) {
 	conversationId := ctx.Param("conversationId")
 	lastMessageId := ctx.Query("lastMessageId")
+	isGroup := ctx.Query("isGroup") == "true"
 	userId, _ := ctxHelpers.UserIdCtx(ctx.Request.Context())
 
 	resp, err := m.messagingClient.GetNewMessages(ctx.Request.Context(), &proto.GetNewMessagesRequest{
@@ -268,7 +275,7 @@ func (m *MessagingHandler) newMessagesGET(ctx *gin.Context) {
 	})
 	if err != nil {
 		// no new messages. Nothing to append
-		render.Render(ctx, 200, messaging.Messages([]*proto.Message{}, userId, "", nil))
+		render.Render(ctx, 200, messaging.Messages([]*proto.Message{}, userId, "", nil, isGroup))
 		return
 	}
 
@@ -302,7 +309,7 @@ func (m *MessagingHandler) newMessagesGET(ctx *gin.Context) {
 	}
 
 	// ✅ pass that map to your template
-	render.Render(ctx, 200, messaging.Messages(messages, userId, "", userIdToUsername))
+	render.Render(ctx, 200, messaging.Messages(messages, userId, "", userIdToUsername, isGroup))
 }
 
 func (m *MessagingHandler) conversationUpdatesGET(ctx *gin.Context) {
@@ -339,6 +346,7 @@ func (m *MessagingHandler) sendMessagePOST(ctx *gin.Context) {
 		ctx.JSON(http.StatusInternalServerError, gin.H{"error": "no conversationid"})
 		return
 	}
+	isGroup := ctx.Param("isGroup") == "true"
 	userId, _ := ctxHelpers.UserIdCtx(ctx.Request.Context())
 
 	var req SendMessageRequest
@@ -373,5 +381,66 @@ func (m *MessagingHandler) sendMessagePOST(ctx *gin.Context) {
 		usernamesResp.GetUsernamesAndIds()[0].Username,
 		message.SenderId,
 		userId == message.SenderId,
+		isGroup,
 	))
+}
+
+type SelectUserForGroup struct {
+	Username string `form:"username" binding:"required"`
+}
+
+func (m *MessagingHandler) addSelectedUseroGroupCreationPOST(ctx *gin.Context) {
+	var req SelectUserForGroup
+	if err := ctx.ShouldBind(&req); err != nil {
+		ctx.Status(http.StatusUnprocessableEntity)
+		return
+	}
+
+	userIdResp, err := m.authClient.GetUserId(ctx.Request.Context(), &proto.GetUserIdRequest{
+		Username: req.Username,
+	})
+	if err != nil {
+		render.Render(ctx, 400, toast.ToastMessage("error", "User with that username does not exist."))
+		return
+	}
+	userId := userIdResp.GetUserId()
+	render.Render(ctx, 200, messaging.SelectedUser(userId, req.Username))
+
+}
+
+type AddUserToGroupRequest struct {
+	Username       string `form:"username" binding:"required"`
+	ConversationId string `form:"conversation_id" binding:"required"`
+}
+
+func (m *MessagingHandler) addUserToGroupPOST(ctx *gin.Context) {
+	var req AddUserToGroupRequest
+	if err := ctx.ShouldBind(&req); err != nil {
+		ctx.Status(http.StatusUnprocessableEntity)
+		return
+	}
+
+	userIdResp, err := m.authClient.GetUserId(ctx.Request.Context(), &proto.GetUserIdRequest{
+		Username: req.Username,
+	})
+	if err != nil {
+		render.Render(ctx, 400, toast.ToastMessage("error", "User with that username does not exist."))
+		return
+	}
+	userId := userIdResp.GetUserId()
+
+	_, err = m.messagingClient.AddUserToGroup(ctx.Request.Context(), &proto.AddUserToGroupRequest{
+		UserId:         userId,
+		ConversationId: req.ConversationId,
+	})
+	if err != nil {
+		fmt.Printf("error adding user\n")
+		render.Render(ctx, 400, toast.ToastMessage("error", "User is already part of this group!"))
+		return
+	}
+
+	addUserComponent := messaging.AddUser(req.Username)
+	toastMessage := toast.ToastMessage("success", "Successfully Added User")
+
+	render.Render(ctx, 200, toast.OOBWrapper(addUserComponent, toastMessage))
 }

@@ -43,7 +43,10 @@ func (s *ConversationService) CreateConversation(ctx context.Context, dto dto.Cr
 		return convo, err
 	}
 	for _, userId := range dto.UserIDs {
-		s.readState.UpsertReadState(ctx, convo.ID, userId)
+		err = s.readState.UpsertReadState(ctx, convo.ID, userId)
+		if err != nil {
+			return domain.Conversation{}, customErrors.ErrAlreadyExists
+		}
 	}
 
 	for _, userID := range dto.UserIDs {

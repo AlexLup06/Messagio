@@ -11,4 +11,4 @@ WORKDIR /migrations
 
 COPY . .
 
-CMD sh -c "sql-migrate up -env=auth -config=dbconfig.yaml && sql-migrate up -env=messaging -config=dbconfig.yaml"
+CMD sh -c "sql-migrate up -env=auth -config=/migrations/dbconfig.yaml && sql-migrate up -env=messaging -config=/migrations/dbconfig.yaml"

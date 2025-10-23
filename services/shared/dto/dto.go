@@ -22,4 +22,5 @@ type ConversationInfoDTO struct {
 	ConversationId string
 	HasNewMessages bool
 	ParticipantId  string
+	IsGroup        bool
 }

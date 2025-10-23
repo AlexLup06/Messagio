@@ -781,6 +781,102 @@ func (x *GetNewMessagesResponse) GetMessages() []*Message {
 	return nil
 }
 
+type AddUserToGroupRequest struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	ConversationId string                 `protobuf:"bytes,1,opt,name=conversation_id,json=conversationId,proto3" json:"conversation_id,omitempty"`
+	UserId         string                 `protobuf:"bytes,2,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *AddUserToGroupRequest) Reset() {
+	*x = AddUserToGroupRequest{}
+	mi := &file_proto_messaging_proto_msgTypes[14]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AddUserToGroupRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AddUserToGroupRequest) ProtoMessage() {}
+
+func (x *AddUserToGroupRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_messaging_proto_msgTypes[14]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AddUserToGroupRequest.ProtoReflect.Descriptor instead.
+func (*AddUserToGroupRequest) Descriptor() ([]byte, []int) {
+	return file_proto_messaging_proto_rawDescGZIP(), []int{14}
+}
+
+func (x *AddUserToGroupRequest) GetConversationId() string {
+	if x != nil {
+		return x.ConversationId
+	}
+	return ""
+}
+
+func (x *AddUserToGroupRequest) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+type AddUserToGroupResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Conversation  *Conversation          `protobuf:"bytes,1,opt,name=conversation,proto3" json:"conversation,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AddUserToGroupResponse) Reset() {
+	*x = AddUserToGroupResponse{}
+	mi := &file_proto_messaging_proto_msgTypes[15]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AddUserToGroupResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AddUserToGroupResponse) ProtoMessage() {}
+
+func (x *AddUserToGroupResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_messaging_proto_msgTypes[15]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AddUserToGroupResponse.ProtoReflect.Descriptor instead.
+func (*AddUserToGroupResponse) Descriptor() ([]byte, []int) {
+	return file_proto_messaging_proto_rawDescGZIP(), []int{15}
+}
+
+func (x *AddUserToGroupResponse) GetConversation() *Conversation {
+	if x != nil {
+		return x.Conversation
+	}
+	return nil
+}
+
 var File_proto_messaging_proto protoreflect.FileDescriptor
 
 const file_proto_messaging_proto_rawDesc = "" +
@@ -832,14 +928,20 @@ const file_proto_messaging_proto_rawDesc = "" +
 	"\x0flast_message_id\x18\x02 \x01(\tR\rlastMessageId\x12\x17\n" +
 	"\auser_id\x18\x03 \x01(\tR\x06userId\"K\n" +
 	"\x16GetNewMessagesResponse\x121\n" +
-	"\bmessages\x18\x01 \x03(\v2\x15.messaging.v1.MessageR\bmessages2\xf9\x04\n" +
+	"\bmessages\x18\x01 \x03(\v2\x15.messaging.v1.MessageR\bmessages\"Y\n" +
+	"\x15AddUserToGroupRequest\x12'\n" +
+	"\x0fconversation_id\x18\x01 \x01(\tR\x0econversationId\x12\x17\n" +
+	"\auser_id\x18\x02 \x01(\tR\x06userId\"X\n" +
+	"\x16AddUserToGroupResponse\x12>\n" +
+	"\fconversation\x18\x01 \x01(\v2\x1a.messaging.v1.ConversationR\fconversation2\xd6\x05\n" +
 	"\x10MessagingService\x12R\n" +
 	"\vSendMessage\x12 .messaging.v1.SendMessageRequest\x1a!.messaging.v1.SendMessageResponse\x12m\n" +
 	"\x14GetUserConversations\x12).messaging.v1.GetUserConversationsRequest\x1a*.messaging.v1.GetUserConversationsResponse\x12g\n" +
 	"\x12CreateConversation\x12'.messaging.v1.CreateConversationRequest\x1a(.messaging.v1.CreateConversationResponse\x12p\n" +
 	"\x15GetActiveConversation\x12*.messaging.v1.GetActiveConversationRequest\x1a+.messaging.v1.GetActiveConversationResponse\x12j\n" +
 	"\x13GetConversationName\x12(.messaging.v1.GetConversationNameRequest\x1a).messaging.v1.GetConversationNameResponse\x12[\n" +
-	"\x0eGetNewMessages\x12#.messaging.v1.GetNewMessagesRequest\x1a$.messaging.v1.GetNewMessagesResponseB\x0fZ\r./proto;protob\x06proto3"
+	"\x0eGetNewMessages\x12#.messaging.v1.GetNewMessagesRequest\x1a$.messaging.v1.GetNewMessagesResponse\x12[\n" +
+	"\x0eAddUserToGroup\x12#.messaging.v1.AddUserToGroupRequest\x1a$.messaging.v1.AddUserToGroupResponseB\x0fZ\r./proto;protob\x06proto3"
 
 var (
 	file_proto_messaging_proto_rawDescOnce sync.Once
@@ -853,7 +955,7 @@ func file_proto_messaging_proto_rawDescGZIP() []byte {
 	return file_proto_messaging_proto_rawDescData
 }
 
-var file_proto_messaging_proto_msgTypes = make([]protoimpl.MessageInfo, 14)
+var file_proto_messaging_proto_msgTypes = make([]protoimpl.MessageInfo, 16)
 var file_proto_messaging_proto_goTypes = []any{
 	(*Message)(nil),                       // 0: messaging.v1.Message
 	(*Conversation)(nil),                  // 1: messaging.v1.Conversation
@@ -869,6 +971,8 @@ var file_proto_messaging_proto_goTypes = []any{
 	(*GetConversationNameResponse)(nil),   // 11: messaging.v1.GetConversationNameResponse
 	(*GetNewMessagesRequest)(nil),         // 12: messaging.v1.GetNewMessagesRequest
 	(*GetNewMessagesResponse)(nil),        // 13: messaging.v1.GetNewMessagesResponse
+	(*AddUserToGroupRequest)(nil),         // 14: messaging.v1.AddUserToGroupRequest
+	(*AddUserToGroupResponse)(nil),        // 15: messaging.v1.AddUserToGroupResponse
 }
 var file_proto_messaging_proto_depIdxs = []int32{
 	0,  // 0: messaging.v1.SendMessageResponse.message:type_name -> messaging.v1.Message
@@ -877,23 +981,26 @@ var file_proto_messaging_proto_depIdxs = []int32{
 	1,  // 3: messaging.v1.GetActiveConversationResponse.conversation:type_name -> messaging.v1.Conversation
 	0,  // 4: messaging.v1.GetActiveConversationResponse.messages:type_name -> messaging.v1.Message
 	0,  // 5: messaging.v1.GetNewMessagesResponse.messages:type_name -> messaging.v1.Message
-	2,  // 6: messaging.v1.MessagingService.SendMessage:input_type -> messaging.v1.SendMessageRequest
-	4,  // 7: messaging.v1.MessagingService.GetUserConversations:input_type -> messaging.v1.GetUserConversationsRequest
-	6,  // 8: messaging.v1.MessagingService.CreateConversation:input_type -> messaging.v1.CreateConversationRequest
-	8,  // 9: messaging.v1.MessagingService.GetActiveConversation:input_type -> messaging.v1.GetActiveConversationRequest
-	10, // 10: messaging.v1.MessagingService.GetConversationName:input_type -> messaging.v1.GetConversationNameRequest
-	12, // 11: messaging.v1.MessagingService.GetNewMessages:input_type -> messaging.v1.GetNewMessagesRequest
-	3,  // 12: messaging.v1.MessagingService.SendMessage:output_type -> messaging.v1.SendMessageResponse
-	5,  // 13: messaging.v1.MessagingService.GetUserConversations:output_type -> messaging.v1.GetUserConversationsResponse
-	7,  // 14: messaging.v1.MessagingService.CreateConversation:output_type -> messaging.v1.CreateConversationResponse
-	9,  // 15: messaging.v1.MessagingService.GetActiveConversation:output_type -> messaging.v1.GetActiveConversationResponse
-	11, // 16: messaging.v1.MessagingService.GetConversationName:output_type -> messaging.v1.GetConversationNameResponse
-	13, // 17: messaging.v1.MessagingService.GetNewMessages:output_type -> messaging.v1.GetNewMessagesResponse
-	12, // [12:18] is the sub-list for method output_type
-	6,  // [6:12] is the sub-list for method input_type
-	6,  // [6:6] is the sub-list for extension type_name
-	6,  // [6:6] is the sub-list for extension extendee
-	0,  // [0:6] is the sub-list for field type_name
+	1,  // 6: messaging.v1.AddUserToGroupResponse.conversation:type_name -> messaging.v1.Conversation
+	2,  // 7: messaging.v1.MessagingService.SendMessage:input_type -> messaging.v1.SendMessageRequest
+	4,  // 8: messaging.v1.MessagingService.GetUserConversations:input_type -> messaging.v1.GetUserConversationsRequest
+	6,  // 9: messaging.v1.MessagingService.CreateConversation:input_type -> messaging.v1.CreateConversationRequest
+	8,  // 10: messaging.v1.MessagingService.GetActiveConversation:input_type -> messaging.v1.GetActiveConversationRequest
+	10, // 11: messaging.v1.MessagingService.GetConversationName:input_type -> messaging.v1.GetConversationNameRequest
+	12, // 12: messaging.v1.MessagingService.GetNewMessages:input_type -> messaging.v1.GetNewMessagesRequest
+	14, // 13: messaging.v1.MessagingService.AddUserToGroup:input_type -> messaging.v1.AddUserToGroupRequest
+	3,  // 14: messaging.v1.MessagingService.SendMessage:output_type -> messaging.v1.SendMessageResponse
+	5,  // 15: messaging.v1.MessagingService.GetUserConversations:output_type -> messaging.v1.GetUserConversationsResponse
+	7,  // 16: messaging.v1.MessagingService.CreateConversation:output_type -> messaging.v1.CreateConversationResponse
+	9,  // 17: messaging.v1.MessagingService.GetActiveConversation:output_type -> messaging.v1.GetActiveConversationResponse
+	11, // 18: messaging.v1.MessagingService.GetConversationName:output_type -> messaging.v1.GetConversationNameResponse
+	13, // 19: messaging.v1.MessagingService.GetNewMessages:output_type -> messaging.v1.GetNewMessagesResponse
+	15, // 20: messaging.v1.MessagingService.AddUserToGroup:output_type -> messaging.v1.AddUserToGroupResponse
+	14, // [14:21] is the sub-list for method output_type
+	7,  // [7:14] is the sub-list for method input_type
+	7,  // [7:7] is the sub-list for extension type_name
+	7,  // [7:7] is the sub-list for extension extendee
+	0,  // [0:7] is the sub-list for field type_name
 }
 
 func init() { file_proto_messaging_proto_init() }
@@ -907,7 +1014,7 @@ func file_proto_messaging_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_proto_messaging_proto_rawDesc), len(file_proto_messaging_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   14,
+			NumMessages:   16,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

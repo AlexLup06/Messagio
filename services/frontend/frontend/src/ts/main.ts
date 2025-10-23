@@ -49,7 +49,7 @@ document.addEventListener("click", (e: MouseEvent) => {
       <span class="font-medium text-blue-800">${username}</span>
       <button
         type="button"
-        class="remove-user text-red-500 hover:text-red-700 transition"
+        class="remove-user text-red-500 hover:text-red-700 transition cursor-pointer"
         data-id="${userId}"
       >
         ✕
@@ -133,17 +133,3 @@ document.addEventListener("click", (event: MouseEvent) => {
         }
     });
 });
-
-
-// document.addEventListener("DOMContentLoaded", () => {
-//     const container = document.getElementById("message-container");
-//     if (!container) return;
-
-//     const scroller = new MessageScroller(container);
-//     scroller.initScroll();
-
-//     // Simulate receiving a new message (or call this from WebSocket / HTMX event)
-//     document.addEventListener("new-message", () => {
-//         scroller.handleNewMessage();
-//     });
-// });

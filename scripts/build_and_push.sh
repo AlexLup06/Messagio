@@ -20,6 +20,10 @@ else
   exit 1
 fi
 
+echo "Making all artifacts"
+make all
+echo "Finished making all artifacts"
+
 docker buildx inspect default >/dev/null 2>&1 || docker buildx create --use
 
 for service_path in "$SERVICES_DIR"/*; do
@@ -51,6 +55,8 @@ for service_path in "$SERVICES_DIR"/*; do
     echo "---------------------------"
   fi
 done
+
+echo "Building service: $migrations"
 
 IMAGE_URI="$REGION-docker.pkg.dev/$PROJECT_ID/$REPO/migrations:latest"
 docker buildx build \

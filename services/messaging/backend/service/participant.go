@@ -11,10 +11,11 @@ import (
 type ParticipantService struct {
 	participants  repository.Participant
 	conversations repository.Conversation
+	readState     repository.ReadState
 }
 
-func NewParticipantService(p repository.Participant, c repository.Conversation) *ParticipantService {
-	return &ParticipantService{participants: p, conversations: c}
+func NewParticipantService(p repository.Participant, c repository.Conversation, r repository.ReadState) *ParticipantService {
+	return &ParticipantService{participants: p, conversations: c, readState: r}
 }
 
 func (s *ParticipantService) AddUserToConversation(ctx context.Context, conversationID, userID string) error {
@@ -22,6 +23,11 @@ func (s *ParticipantService) AddUserToConversation(ctx context.Context, conversa
 	_, err := s.conversations.GetConversationByID(ctx, conversationID)
 	if err != nil {
 		return customErrors.ErrResourceNotFound
+	}
+
+	err = s.readState.UpsertReadState(ctx, conversationID, userID)
+	if err != nil {
+		return err
 	}
 
 	participant := domain.Participant{

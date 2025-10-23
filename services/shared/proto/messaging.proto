@@ -78,6 +78,15 @@ message GetNewMessagesResponse {
   repeated Message messages = 1;
 }
 
+message AddUserToGroupRequest {
+  string conversation_id = 1;
+  string user_id = 2;
+}
+
+message AddUserToGroupResponse {
+  Conversation conversation = 1;
+}
+
 service MessagingService {
   rpc SendMessage(SendMessageRequest) returns (SendMessageResponse);
   rpc GetUserConversations(GetUserConversationsRequest) returns (GetUserConversationsResponse);
@@ -85,4 +94,5 @@ service MessagingService {
   rpc GetActiveConversation(GetActiveConversationRequest) returns (GetActiveConversationResponse);
   rpc GetConversationName(GetConversationNameRequest) returns (GetConversationNameResponse);
   rpc GetNewMessages(GetNewMessagesRequest) returns (GetNewMessagesResponse);
+  rpc AddUserToGroup(AddUserToGroupRequest) returns (AddUserToGroupResponse);
 }

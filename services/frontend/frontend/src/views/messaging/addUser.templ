@@ -1,0 +1,10 @@
+package messaging
+
+templ AddUser(username string) {
+	<span id="member-name-list" hx-swap-oob="beforeend">
+		, { username }
+	</span>
+	<li id="members-list-pop-up" hx-swap-oob="beforeend">
+		• { username }
+	</li>
+}

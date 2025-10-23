@@ -70,7 +70,7 @@ func Signup() templ.Component {
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, " <div class=\"text-center mt-6\"><p>Already have an account ? &nbsp; <a hx-get=\"/auth/login\" hx-target=\"body\" hx-push-url=\"true\" class=\"cursor-pointer underline text-blue-800\">Login here</a></p></div>")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, " <div class=\"text-center mt-6\"><p>Already have an account ? &nbsp; <a hx-get=\"/auth/login\" hx-target=\"#body-dup\" hx-push-url=\"true\" class=\"cursor-pointer underline text-blue-800\">Login here</a></p></div>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}

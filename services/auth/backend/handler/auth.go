@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"messaging-app/services/frontend/frontend/src/views/auth"
+	"messaging-app/services/frontend/frontend/src/views/components/toast"
 	"messaging-app/services/shared/dto"
 	"messaging-app/services/shared/helpers/cookie"
 	"messaging-app/services/shared/helpers/ctxHelpers"
@@ -75,7 +76,10 @@ func (h *AuthHandler) loginWithEmailPOST(ctx *gin.Context) {
 	// login user
 	userInfo, err := h.authService.LoginWithEmail(ctx.Request.Context(), loginUserWithEmailRequest.Email, loginUserWithEmailRequest.Password)
 	if err != nil {
-		render.Render(ctx, http.StatusUnprocessableEntity, auth.LoginForm())
+		loginForm := auth.LoginForm()
+		toastMessage := toast.ToastMessage("error", "Failed to log in!")
+
+		render.Render(ctx, http.StatusUnprocessableEntity, toast.OOBWrapper(loginForm, toastMessage))
 		return
 	}
 
@@ -180,7 +184,8 @@ func (h *AuthHandler) signupWithEmailPOST(ctx *gin.Context) {
 	userInfo, err := h.authService.EmailSignUp(ctx.Request.Context(), signUpUserRequest)
 	if err != nil {
 		// some other error occoured
-		render.Render(ctx, http.StatusUnprocessableEntity, auth.SignupForm())
+		toastMessage := toast.ToastMessage("error", "Failed to sign up! Try a new username or email.")
+		render.Render(ctx, http.StatusUnprocessableEntity, toast.OOBWrapper(auth.SignupForm(), toastMessage))
 		return
 	}
 

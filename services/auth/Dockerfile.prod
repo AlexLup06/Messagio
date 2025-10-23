@@ -6,7 +6,6 @@ COPY . .
 
 WORKDIR /app/auth
 RUN go mod download && \
-    templ generate && \
     go build -o bin/main main.go
 
 FROM alpine:latest
