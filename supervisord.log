@@ -91,3 +91,7 @@
 2025-10-24 14:15:16,092 INFO reaped unknown pid 7571 (exit status 0)
 2025-10-24 15:37:04,571 INFO reaped unknown pid 9186 (exit status 1)
 2025-10-24 15:37:05,573 INFO reaped unknown pid 9188 (exit status 0)
+2025-10-24 18:55:15,930 WARN received SIGTERM indicating exit request
+2025-10-24 18:55:15,937 INFO waiting for sleep, sshd to die
+2025-10-24 18:55:15,948 INFO stopped: sshd (exit status 0)
+2025-10-24 18:55:15,950 WARN stopped: sleep (terminated by SIGTERM)

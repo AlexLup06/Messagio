@@ -17,7 +17,7 @@ First make sure to create a serivce account on GCP with the role **Owner**. Copy
 
 First run `just start` and `just mgmt`. Now you need to build the infrastructure on GCP by going into `infra/terraform` and running `terraform validate`,`terraform plan` and `terraform apply`. This will porvision the infrastructure and print the IPs of the master and the workers. Paste them into `infra/ansible/gcphost`.
 
-To now set up the VMs and start the deployment first open up `infra/ansible/ansible.cfg` and change the values according to yours. Now you can finally run `./scripts/run-full-ansible.sh` from the project root. I encoutered some ssh timeout issues. Just restart the playbook. This is just network issues. You have now successfully started the application and visit it on `http://<any-worker-node-ip>:30080` and check out grafana on `http://<any-worker-node-ip>:30300`.
+To now set up the VMs and start the deployment first open up `infra/ansible/global_vars.cfg` and change the values according to yours. Now you can finally run `./scripts/run-full-ansible.sh` from the project root. I encoutered some ssh timeout issues. Just restart the playbook. This is just network issues. You have now successfully started the application and visit it on `http://<any-worker-node-ip>:30080` and check out grafana on `http://<any-worker-node-ip>:30300`.
 
 ---
 
