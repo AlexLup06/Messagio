@@ -3,14 +3,14 @@ set -e
 
 PROJECT_ID="agisit-2526-website-1117011"
 REGION="europe-west1"
+KEY_FILE="./infra/credentials/admin-agisit-2526-website-1117011-36d0289a9692.json"
+
 REPO="microservices"
 USE_ARTIFACT_REGISTRY=true
 PLATFORM="linux/amd64"
-
 SERVICES_DIR="./services"
 
 
-KEY_FILE="./infra/credentials/admin-agisit-2526-website-1117011-36d0289a9692.json"
 if [ -f "$KEY_FILE" ]; then
   echo "Authenticating with Google Cloud..."
   gcloud auth activate-service-account --key-file="$KEY_FILE"
@@ -20,9 +20,9 @@ else
   exit 1
 fi
 
-echo "Making all artifacts"
+echo "\n\nMaking all artifacts\n\n"
 make all
-echo "Finished making all artifacts"
+echo "\n\nFinished making all artifacts\n\n"
 
 docker buildx inspect default >/dev/null 2>&1 || docker buildx create --use
 

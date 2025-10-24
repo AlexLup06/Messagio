@@ -1,145 +1,3 @@
-ls -l
-cd infra/terraform/
-terraform init
-terraform validate
-ssh-keygen -t rsa -b 2048
-terraform validate
-terraform plan
-terraform init
-terraform validate
-terraform plan
-terraform apply
-terraform destory
-terraform destroy
-terraform init
-terraform validate
-terraform apply
-cd ../ansible/
-ansible-playbook ansible-gcp-configure-nodes.yml
-ansible-playbook ansible-gcp-configure-nodes.yml
-ansible-playbook -i gcphost ansible-gcp-configure-nodes.yml
-ansible-playbook -i gcphost ansible-gcp-configure-nodes.yml
-a
-a
-ansible-playbook -i gcphost ansible-gcp-configure-nodes.yml
-ansible-inventory -i gcphost --list
-ansible-inventory -i gcphost --list
-ansible-playbook ansible-gcp-configure-nodes.yml
-ansible-playbook ansible-gcp-configure-nodes.yml
-cat gcphosts 
-ansible-inventory -i gcphost --list
-ansible-inventory -i gcphosts --list
-ansible-playbook ansible-gcp-configure-nodes.yml
-ansible-playbook -i gcphosts ansible-gcp-configure-nodes.yml
-ansible-playbook ansible-gcp-configure-nodes.yml
-ansible-playbook ansible-gcp-configure-nodes.yml
-clear
-clear
-ansible-playbook ansible-gcp-configure-nodes.yml
-ssh -i /root/.ssh/id_rsa ubuntu@34.65.77.236 uptime
-ansible all -m ping
-rm -rf /root/.ansible/cp/
-mkdir -p /root/.ansible/cp/
-chmod 700 /root/.ansible/cp/
-ansible all -m ping
-ansible-playbook ansible-gcp-configure-nodes.yml
-ansible-playbook ansible-k8s-install.yml
-ansible-playbook ansible-create-cluster.yml
-ansible-playbook ansible-create-cluster.yml
-ansible-playbook ansible-create-cluster.yml
-ansible-playbook ansible-create-cluster.yml
-ansible-playbook ansible-create-cluster.yml
-ansible-playbook ansible-create-cluster.yml
-ansible-playbook ansible-create-cluster.yml
-ansible-playbook ansible-create-cluster.yml
-ansible-playbook ansible-create-cluster.yml
-ansible-playbook ansible-workers-join.yml
-ansible-playbook ansible-start-deployment.yml
-kubectl get svc -A
-ls -l /etc/kubernetes/admin.conf
-hostname
-gcloud compute ssh --zone "europe-west6-a" "master" --project "agisit-2526-website-1117011"
-gcloud auth login
-gcloud compute ssh --zone "europe-west6-a" "master" --project "agisit-2526-website-1117011"
-ansible-playbook ansible-start-deployment.yml
-gcloud compute ssh --zone "europe-west6-a" "master" --project "agisit-2526-website-1117011"
-gcloud container clusters describe <cluster-name> --zone <zone>   --format="value(privateClusterConfig.enablePrivateNodes, network, subnetwork)"
-gcloud services enable compute.googleapis.com container.googleapis.com
-gcloud services enable compute.googleapis.com container.googleapis.com
-kubectl get svc gateway
-gcloud compute ssh --zone "europe-west6-a" "master" --project "agisit-2526-website-1117011"
-ansible-playbook ansible-delete-deployment.yml 
-ansible-playbook ansible-gcp-configure-nodes.yml 
-ansible-playbook ansible-k8s-install.yml
-gcloud compute ssh --zone "europe-west6-a" "master" --project "agisit-2526-website-1117011"
-ansible-playbook ansible-create-cluster.yml
-gcloud compute ssh --zone "europe-west6-a" "master" --project "agisit-2526-website-1117011"
-ansible-playbook ansible-workers-join.yml
-gcloud compute ssh --zone "europe-west6-a" "master" --project "agisit-2526-website-1117011"
-ansible-playbook ansible-workers-join.yml
-gcloud compute ssh --zone "europe-west6-a" "master" --project "agisit-2526-website-1117011"
-gcloud compute ssh --zone "europe-west6-a" "worker1" --project "agisit-2526-website-1117011"
-gcloud compute ssh --zone "europe-west6-a" "master" --project "agisit-2526-website-1117011"
-echo "kubeadm join 10.172.0.15:6443 --token abcdef.0123456789abcdef --discovery-token-ca-cert-hash sha256:xxxx" > /tmp/kubernetes_join_command
-ansible-playbook ansible-workers-join.yml
-echo "kubeadm join 10.172.0.15:6443 --token teh9o5.q2w5f3qoz9w34gf8 --discovery-token-ca-cert-hash sha256:e32c80c9b5318dbb963fe15b37baa957286c66acb54bf7b374307b6f5382793c" > /tmp/kubernetes_join_command
-ansible-playbook ansible-workers-join.yml
-gcloud compute ssh --zone "europe-west6-a" "master" --project "agisit-2526-website-1117011"
-ansible-playbook ansible-start-deployment.yml 
-ansible-playbook ansible-start-deployment.yml 
-gcloud compute ssh --zone "europe-west6-a" "master" --project "agisit-2526-website-1117011"
-kubectl get svc -n ingress-nginx
-gcloud compute ssh --zone "europe-west6-a" "master" --project "agisit-2526-website-1117011"
-ansible-playbook ansible-install-ingress.yml
-ansible-playbook ansible-create-cluster.yml 
-ansible-playbook ansible-start-deployment.yml 
-gcloud compute ssh --zone "europe-west6-a" "master" --project "agisit-2526-website-1117011"
-PROJECT_ID=$(gcloud config get-value project)
-PROJECT_NUMBER=$(gcloud projects describe $PROJECT_ID --format='value(projectNumber)')
-echo "Project ID: $PROJECT_ID"
-echo "Project Number: $PROJECT_NUMBER"
-gcloud projects describe agisit-2526-website-1117011 --format='value(projectNumber)'
-ansible-playbook ansible-grant-gcp-iam.yml 
-ansible-playbook ansible-grant-gcp-iam.yml 
-ansible-galaxy collection install google.cloud
-ansible-galaxy collection list | grep google.cloud
-ansible-galaxy collection list | grep google.cloud
-ansible-playbook ansible-grant-gcp-iam.yml 
-ansible --version
-ansible-galaxy collection install google.cloud --upgrade
-ansible-galaxy collection list | grep google.cloud
-ansible-doc google.cloud.gcp_iam_policy
-ansible-galaxy collection install google.cloud.iam
-ansible-galaxy collection install google.cloud
-ansible-galaxy collection list | grep google
-ansible-doc -l | grep google.cloud
-ansible-playbook ansible-grant-gcp-iam.yml 
-apt update && apt install -y jq
-ansible-playbook ansible-grant-gcp-iam.yml
-ansible-playbook ansible-grant-gcp-iam.yml
-ansible-playbook ansible-create-cluster.yml 
-ansible-playbook ansible-create-cluster.yml 
-ansible-playbook ansible-create-cluster.yml 
-kubectl get nodes -o wide
-gcloud compute ssh --zone "europe-west6-a" "master" --project "agisit-2526-website-1117011"
-sudo grep -n -- "--cloud-provider" /etc/kubernetes/manifests/kube-controller-manager.yaml || true
-grep -n -- "--cloud-provider" /etc/kubernetes/manifests/kube-controller-manager.yaml || true
-gcloud compute ssh --zone "europe-west6-a" "master" --project "agisit-2526-website-1117011"
-ansible-playbook ansible-create-cluster.yml 
-gcloud compute ssh --zone "europe-west6-a" "master" --project "agisit-2526-website-1117011"
-gcloud compute ssh --zone "europe-west6-a" "master" --project "agisit-2526-website-1117011"
-ansible-playbook ansible-create-cluster.yml 
-ansible-playbook ansible-workers-join.yml 
-gcloud compute ssh --zone "europe-west6-a" "master" --project "agisit-2526-website-1117011"
-ansible-playbook ansible-workers-join.yml 
-cat /etc/host
-cat /etc/hosts
-ansible-playbook ansible-workers-join.yml 
-gcloud compute ssh --zone "europe-west6-a" "worker1" --project "agisit-2526-website-1117011"
-gcloud compute ssh --zone "europe-west6-a" "master" --project "agisit-2526-website-1117011"
-ansible-playbook ansible-workers-join.yml 
-ansible-playbook ansible-workers-join.yml 
-gcloud compute ssh --zone "europe-west6-a" "master" --project "agisit-2526-website-1117011"
 ansible-playbook ansible-start-deployment.yml 
 gcloud compute ssh --zone "europe-west6-a" "master" --project "agisit-2526-website-1117011"
 ansible-playbook ansible-start-deployment.yml 
@@ -477,4 +335,166 @@ gcloud compute ssh --zone "europe-west1-b" "master" --project "agisit-2526-websi
 exit
 gcloud compute ssh --zone "europe-west1-b" "master" --project "agisit-2526-website-1117011"
 quit
+exit
+cd infra/terraform/
+terraform init
+terraform plan
+terraform apply
+cd ../..
+./scripts/run-full-ansible.sh 
+./scripts/build_and_push.sh 
+./scripts/run-full-ansible.sh 
+cd infra/ansible/
+ansible-playbook ansible-install-gce-csi-driver.yml
+ansible-playbook ansible-setup-artifact-pull-access.yml
+ansible-playbook ansible-setup-artifact-pull-access.yml
+ansible-playbook ansible-start-depolyment.yml
+ansible-playbook ansible-start-deployment.yml 
+ansible-playbook ansible-start-deployment.yml 
+ansible-playbook ansible-start-deployment.yml 
+ansible-playbook ansible-start-deployment.yml 
+ansible-playbook ansible-start-deployment.yml 
+ansible-playbook ansible-start-deployment.yml 
+ansible-playbook ansible-start-deployment.yml 
+cd ../..
+./scripts/destroy-infra.sh 
+./scripts/destroy-infra.sh 
+chmod +x ./scripts/destroy-infra.sh 
+./scripts/destroy-infra.sh 
+./scripts/destroy-infra.sh 
+cd infra/terraform/
+terraform plan
+terraform apply
+cd ../..
+./scripts/run-full-ansible.sh 
+./scripts/run-full-ansible.sh 
+cd infra/ansible/
+ansible-playbook ansible-setup-artifact-pull-access.yml
+ansible-playbook ansible-setup-artifact-pull-access.yml
+ansible-playbook ansible-start-depolyment.yml
+ansible-playbook ansible-start-deployment.yml
+ansible-playbook ansible-start-deployment.yml
+ansible-playbook ansible-start-deployment.yml
+gcloud compute firewall-rules list --filter="network=default"
+gcloud compute firewall-rules list --filter="network=default" --format=json
+gcloud compute firewall-rules list --filter="network=k8s-pvc" --format=json
+gcloud compute firewall-rules list --filter="network=k8s-vpc" --format=json
+cd ../..
+./scripts/destroy-infra.sh 
+cd infra/ansible/
+ansible-playbook ansible-delete-deployment.yml 
+cd ../..
+./scripts/destroy-infra.sh 
+cd infra/terraform/
+terraform plan
+terraform apply
+cd ../..
+./scripts/run-full-ansible.sh 
+cd infra/ansible/
+ansible-playbook ansible-install-gce-csi-driver.yml
+ansible-playbook ansible-setup-artifact-pull-access.yml
+ansible-playbook ansible-setup-artifact-pull-access.yml
+ansible-playbook ansible-start-deployment.yml 
+ansible-playbook ansible-start-deployment.yml 
+ansible-playbook ansible-start-deployment.yml 
+ansible-playbook ansible-start-deployment.yml 
+ansible-playbook ansible-start-deployment.yml 
+ansible-playbook ansible-delete-deployment.yml 
+ansible-playbook ansible-start-deployment.yml 
+ansible-playbook ansible-start-deployment.yml 
+ansible-playbook ansible-delete-deployment.yml 
+ansible-playbook ansible-start-deployment.yml 
+ansible-playbook ansible-delete-deployment.yml 
+ansible-playbook ansible-start-deployment.yml 
+ansible-playbook ansible-delete-deployment.yml 
+ansible-playbook ansible-start-deployment.yml 
+
+ansible-playbook ansible-delete-deployment.yml 
+ansible-playbook ansible-start-deployment.yml 
+ansible-playbook ansible-delete-deployment.yml 
+ansible-playbook ansible-start-deployment.yml 
+ansible-playbook ansible-delete-deployment.yml 
+ansible-playbook ansible-start-deployment.yml 
+ansible-playbook ansible-start-deployment.yml 
+ansible-playbook ansible-start-deployment.yml 
+cd ../..
+./scripts/destroy-infra.sh 
+cd infra/terraform/
+terraform apply
+cd ../..
+./scripts/run-full-ansible.sh 
+cd infra/ansible/
+ansible-playbook ansible-install-nginx-ingress.yml
+ansible-playbook ansible-setup-gcepd.yml
+ansible-playbook ansible-setup-gcepd.yml
+ansible-playbook ansible-setup-gcepd.yml
+ansible-playbook ansible-install-gce-csi-driver.yml
+ansible-playbook ansible-start-deployment.yml 
+ansible-playbook ansible-start-deployment.yml 
+ansible-playbook ansible-setup-artifact-pull-access.yml 
+ansible-playbook ansible-start-deployment.yml 
+ansible-playbook ansible-start-deployment.yml 
+cd ../..
+./scripts/destroy-infra.sh 
+cd infra/terraform/
+terraform plan
+terraform apply
+cd ../..
+./scripts/run-full-ansible.sh 
+cd infra/ansible/
+ansible-playbook ansible-setup-artifact-pull-access.yml
+ansible-playbook ansible-setup-artifact-pull-access.yml
+ansible-playbook ansible-setup-artifact-pull-access.yml
+ansible-playbook ansible-start-deployment.yml 
+ansible-playbook ansible-start-deployment.yml 
+ansible-playbook ansible-start-deployment.yml 
+ansible-playbook ansible-start-deployment.yml 
+ansible-playbook ansible-delete-deployment.yml 
+ansible-playbook ansible-start-deployment.yml 
+ansible-playbook ansible-delete-deployment.yml 
+../..
+cd ../..
+./scripts/run-full-ansible.sh 
+./scripts/destroy-infra.sh 
+cd infra/terraform/
+terraform apply
+cd ../..
+./scripts/run-full-ansible.sh 
+cd infra/ansible/
+ansible-playbook ansible-setup-artifact-pull-access.yml
+ansible-playbook ansible-start-deployment.yml 
+ansible-playbook ansible-start-deployment.yml 
+ansible-playbook ansible-start-deployment.yml 
+ansible-playbook ansible-start-deployment.yml 
+cd ../..
+./scripts/destroy-infra.sh 
+cd infra/terraform/
+terraform apply
+cd ../..
+./scripts/run-full-ansible.sh 
+./scripts/run-full-ansible.sh 
+./scripts/run-full-ansible.sh 
+cd ../
+ls -l
+cd ~/infra/ansible/
+ansible-playbook ansible-start-deployment.yml 
+ansible-playbook ansible-start-deployment.yml 
+cd ../..
+./scripts/destroy-infra.sh 
+clear
+clear
+exit
+gcloud compute ssh --zone "europe-west1-b" "master" --project "agisit-2526-website-1117011"
+kubectl describe job backend-migrations
+gcloud compute ssh --zone "europe-west1-b" "master" --project "agisit-2526-website-1117011"
+gcloud compute ssh --zone "europe-west1-b" "master" --project "agisit-2526-website-1117011"
+gcloud compute ssh --zone "europe-west1-b" "master" --project "agisit-2526-website-1117011"
+gcloud compute ssh --zone "europe-west1-b" "master" --project "agisit-2526-website-1117011"
+gcloud compute ssh --zone "europe-west1-b" "master" --project "agisit-2526-website-1117011"
+gcloud compute ssh --zone "europe-west1-b" "master" --project "agisit-2526-website-1117011"
+gcloud compute ssh --zone "europe-west1-b" "master" --project "agisit-2526-website-1117011"
+gcloud compute ssh --zone "europe-west1-b" "master" --project "agisit-2526-website-1117011"
+gcloud compute ssh --zone "europe-west1-b" "master" --project "agisit-2526-website-1117011"
+clear
+clear
 exit

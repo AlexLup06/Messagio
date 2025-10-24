@@ -1,138 +1,161 @@
-# agisit25-g47
+# AGISIT 2025 Project Report
 
-1. ansible-gcp-configure-nodes.yml
-2. ansible-k8s-install
-3. ansible-create-cluster.yml
-4. ansible-workers-join.yml
-5. ansible-install-nginx-ingress.yml
-6. ansible-setup-gcepd.yml
-7. ansible-install-gce-csi-driver.yml
-8. ansible-setup-artifact-pull-access.yml
-9. ansible-start-depolyment.yml
-10. ansible-install-monitoring.yml
-11. ansible-delete-deployment.yml
-
-root@master:~# kubectl exec -it postgres-messaging-0 -- bash
-root@postgres-messaging-0:/# su postgres
-postgres@postgres-messaging-0:/$ psql -U admin -d postgres
-psql (16.2 (Debian 16.2-1.pgdg120+2))
-Type "help" for help.
-
-postgres=# SELECT datname FROM pg_database;
-datname
+**Group Number:** 47  
+**Group Member:** Alexander Lupatsiy (IST1117011)
 
 ---
 
-postgres
-auth_db
-template1
-template0
-(4 rows)
+## Local Development
 
-postgres=# exit
-postgres@postgres-messaging-0:/$ exit
+run `docker compose -f docker-compose.dev.yaml up` to start the containers in one terminal and `make dev` inside another.
 
-add data-source in grafana: http://prometheus-operated.monitoring.svc.cluster.local:9090
-import dashboards with IDs: 315, 1860, 6417, 3662
+This will start up the applicaiton which will be available on `localhost:3000`.
 
-## Getting started
+## Running production application on GCP
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+First make sure to create a serivce account on GCP with the role **Owner**. Copy the JSON token file into `/infra/credentials`. Next change `PROJECT_ID`,`REGION` and `KEY_FILE` inside the build script. Finally build and push the images by running `./scripts/build_and_push.sh` in the project root. You have now successfully uploaded the images to GCP artifact registry.
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+First run `just start` and `just mgmt`. Now you need to build the infrastructure on GCP by going into `infra/terraform` and running `terraform validate`,`terraform plan` and `terraform apply`. This will porvision the infrastructure and print the IPs of the master and the workers. Paste them into `infra/ansible/gcphost`.
 
-## Add your files
-
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/ee/gitlab-basics/add-file.html#add-a-file-using-the-command-line) or push an existing Git repository with the following command:
-
-```
-cd existing_repo
-git remote add origin https://gitlab.rnl.tecnico.ulisboa.pt/agisit/agisit25-g47.git
-git branch -M master
-git push -uf origin master
-```
-
-## Integrate with your tools
-
-- [ ] [Set up project integrations](https://gitlab.rnl.tecnico.ulisboa.pt/agisit/agisit25-g47/-/settings/integrations)
-
-## Collaborate with your team
-
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/ee/user/project/merge_requests/merge_when_pipeline_succeeds.html)
-
-## Test and Deploy
-
-Use the built-in continuous integration in GitLab.
-
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/index.html)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+To now set up the VMs and start the deployment first open up `infra/ansible/ansible.cfg` and change the values according to yours. Now you can finally run `./scripts/run-full-ansible.sh` from the project root. I encoutered some ssh timeout issues. Just restart the playbook. This is just network issues. You have now successfully started the application and visit it on `http://<any-worker-node-ip>:30080` and check out grafana on `http://<any-worker-node-ip>:30300`.
 
 ---
 
-# Editing this README
+## 📺 Project Videos
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+- **Uncut version (45 min)** – includes full infrastructure setup and deployment:  
+  [https://youtu.be/5uFe-1PtRFQ](https://youtu.be/5uFe-1PtRFQ)
+- **Cut version (9 min)** – short overview of the project:  
+  [https://youtu.be/t1l7ggZTOSA](https://youtu.be/t1l7ggZTOSA)
 
-## Suggestions for a good README
+---
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+## 🧠 Introduction
 
-## Name
+This project was developed for the AGISIT course to put into practice what we’ve learned about cloud infrastructure, automation, and containerization.  
+The goal was to design and deploy a simple but functional web application using a **microservices architecture** on a **public cloud provider**.
 
-Choose a self-explaining name for your project.
+I built an **instant messaging web app** where users can register, log in, and chat with others in private or group conversations.  
+The backend was developed in **Go** using the **Gin framework**, and the frontend was built with **HTMX** and **Templ** to keep everything server-driven and lightweight.  
+Data is stored in **PostgreSQL** databases managed through **GORM**.
 
-## Description
+For local development, I used **Docker Compose**, and for production, the system was deployed on a **self-hosted Kubernetes cluster** managed entirely with **Infrastructure as Code** tools.  
+This project helped me understand how different technologies like Docker, Kubernetes, Terraform, and Ansible work together to create a scalable and reproducible system.
 
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+---
 
-## Badges
+## 🏗️ Architecture
 
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+The system follows a **microservices architecture**, where each main component runs as an independent service.  
+The user interacts with the app through the **Ingress Controller**, which routes incoming HTTP requests into the cluster.
 
-## Visuals
+### Core Services:
 
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+- **Gateway:** Handles authentication checks and routes traffic to the correct service.
+- **Auth Service:** Manages login, registration, token validation, and refresh.
+- **Frontend Service:** Handles user interactions and communicates with backend services via gRPC.
+- **Messaging Service:** Manages conversations, messages, and participants stored in its own database.
+- **Monitoring Stack:** Prometheus and Grafana for real-time system health visualization.
 
-## Installation
+This architecture keeps the system modular, secure, and easy to scale or extend with new features.
 
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+---
 
-## Usage
+## ⚙️ Tools and Technologies
 
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+### 🖥️ Web Stack
 
-## Support
+- **Backend:** Go with Gin framework
+- **Frontend:** HTMX + Templ (server-driven SPA)
+- **Database:** PostgreSQL with GORM ORM
+- **Communication:** gRPC between services
 
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+Each service runs as a separate Go server that communicates internally through gRPC.
 
-## Roadmap
+---
 
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+### 🐳 Docker
 
-## Contributing
+Docker is used to containerize all components for a consistent development environment.  
+Each service runs in its own container, ensuring clean isolation and easy dependency management.
 
-State if you are open to contributions and what your requirements are for accepting them.
+#### Containers
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+- `postgres-auth` – PostgreSQL for the Auth service
+- `postgres-messaging` – PostgreSQL for the Messaging service
+- `dev-frontend` – Node.js container for frontend development
+- `backend-migrations` – Runs DB migrations before backend startup
+- `auth` – Go service for authentication
+- `messaging` – Go service for message storage and delivery
+- `frontend` – Go frontend service (HTMX + Templ)
+- `gateway` – API gateway for request routing and authentication
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+For **local development**, `docker-compose` orchestrates everything.  
+For **production**, images are pushed to a registry and deployed via Kubernetes.
 
-## Authors and acknowledgment
+---
 
-Show your appreciation to those who have contributed to the project.
+## ☁️ Infrastructure
 
-## License
+Infrastructure provisioning is fully automated using **Terraform** and **Ansible**.
 
-For open source projects, say how it is licensed.
+### Terraform creates:
 
-## Project status
+- Kubernetes **Master Node** (control plane)
+- Two **Worker Nodes** for workloads
+- **VPC Network** and **Subnetwork**
+- **Firewall rules** for cluster and external access
+- **Persistent Disks**:
+  - `postgres-auth-disk` – 2 GiB (Auth DB)
+  - `postgres-messaging-disk` – 2 GiB (Messaging DB)
+  - `grafana-disk` – 5 GiB (Monitoring data)
 
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+Once the infrastructure is provisioned, **Ansible** handles the setup:
+
+- Installs dependencies
+- Configures Kubernetes
+- Deploys all services
+
+Kubernetes then manages deployment, scaling, and load balancing across the cluster.
+
+---
+
+## 📊 Monitoring
+
+For monitoring, I deployed **Prometheus** and **Grafana** using an Ansible playbook.  
+Prometheus collects metrics from all services and nodes, while Grafana visualizes them through dashboards.  
+Grafana is exposed via **NodePort 30300** and uses a **persistent volume** to store its configuration and dashboards.
+
+Imported Grafana dashboards:
+
+- **315** – Kubernetes Cluster Monitoring
+- **1860** – Node Exporter Full
+- **6417** – Prometheus 2.0 Overview
+- **3662** – Kubernetes Pods Overview
+
+This gives a clear view of system performance and helps quickly detect potential issues.
+
+---
+
+## 💾 Advanced Feature: Persistent State
+
+To ensure data persistence, I implemented **Persistent Volumes (PVs)** with the **Google Cloud CSI driver** and **Terraform**.  
+Three persistent disks were provisioned:
+
+- 2 GiB for Auth DB
+- 2 GiB for Messaging DB
+- 5 GiB for Grafana
+
+Each service uses a **Persistent Volume Claim (PVC)** to automatically attach the right disk.  
+If a pod or node fails, Kubernetes reattaches the same volume, keeping data safe and consistent.
+
+This makes the system fault-tolerant and ensures continuous service availability, even after restarts or rescheduling.
+
+---
+
+## ✅ Summary
+
+This project demonstrates a full cloud-native deployment pipeline — from infrastructure provisioning with Terraform, configuration with Ansible, and container orchestration with Kubernetes, to monitoring and persistent data storage.  
+It shows how automation and containerization can be combined to build a reliable, scalable, and maintainable microservices-based web application.
+
+---

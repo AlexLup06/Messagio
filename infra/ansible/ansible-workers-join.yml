@@ -3,7 +3,7 @@
   become: yes
   gather_facts: yes
   vars:
-    control_node: master-node  # Update if your control plane host has a different inventory name
+    control_node: master-node
 
   tasks:
     - name: Ensure kubelet is running and enabled
@@ -39,7 +39,6 @@
         mode: 0700
       when: node_in_cluster.stdout == ""
 
-
     - name: Attempt to join worker node
       shell: sh /tmp/kubernetes_join_command
       register: join_output
@@ -51,7 +50,7 @@
         systemctl stop kubelet containerd || true
         kubeadm reset -f
         systemctl start containerd kubelet
-      when: 
+      when:
         - node_in_cluster.stdout == ""
         - join_output is defined
         - join_output.rc is defined
@@ -62,7 +61,7 @@
     - name: Retry join after reset
       shell: sh /tmp/kubernetes_join_command
       register: join_retry_output
-      when: 
+      when:
         - node_in_cluster.stdout == ""
         - join_output is defined
         - join_output.rc is defined
@@ -81,7 +80,6 @@
           {% else %}
             Node {{ inventory_hostname }} failed to join or was skipped.
           {% endif %}
-
 
 - name: Label nodes with their roles
   hosts: master
@@ -110,7 +108,7 @@
 
     - name: Label worker2 as ngnix node
       shell: |
-       kubectl label node worker2 ingress=nginx --overwrite
+        kubectl label node worker2 ingress=nginx --overwrite
       register: label_app
       changed_when: "'labeled' in label_app.stdout or 'configured' in label_app.stdout"
 

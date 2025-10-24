@@ -128,7 +128,7 @@ func ContactList(conversations []dto.ConversationInfoDTO, currentConvoId string)
 			templ_7745c5c3_Var5 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, "<div id=\"contact-list\" class=\"flex-1 overflow-y-auto overflow-x-hidden w-full\" hx-get=\"/chats/updates\" hx-trigger=\"every 20s\" hx-swap=\"outerHTML\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, "<div id=\"contact-list\" class=\"flex-1 overflow-y-auto overflow-x-hidden w-full\" hx-get=\"/chats/updates\" hx-trigger=\"every 3s\" hx-swap=\"outerHTML\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

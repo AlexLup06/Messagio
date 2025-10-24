@@ -50,7 +50,7 @@ func MessagesContainer(messages []*proto.Message, conversationId, userId, firstU
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, "\" hx-trigger=\"every 20s\" hx-vals='js:{ lastMessageId: document.querySelector(\"#messages .message:last-child\")?.dataset.id }' hx-swap=\"beforeend\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, "\" hx-trigger=\"every 3s\" hx-vals='js:{ lastMessageId: document.querySelector(\"#messages .message:last-child\")?.dataset.id }' hx-swap=\"beforeend\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
