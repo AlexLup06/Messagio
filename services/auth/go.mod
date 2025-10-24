@@ -8,6 +8,7 @@ require (
 	github.com/google/uuid v1.6.0
 	github.com/sethvargo/go-envconfig v1.3.0
 	google.golang.org/api v0.249.0
+	google.golang.org/grpc v1.76.0
 	gorm.io/driver/postgres v1.5.7
 	gorm.io/gorm v1.25.9
 	messaging-app/services/frontend v0.0.0
@@ -72,6 +73,5 @@ require (
 	golang.org/x/text v0.28.0 // indirect
 	golang.org/x/tools v0.35.0 // indirect
 	google.golang.org/genproto/googleapis/rpc v0.0.0-20250818200422-3122310a409c // indirect
-	google.golang.org/grpc v1.76.0 // indirect
 	google.golang.org/protobuf v1.36.9 // indirect
 )

@@ -6,37 +6,68 @@
 
   vars:
     k8s_base_path: "/home/ubuntu/kubernetes"
+    monitoring_namespace: "monitoring"
 
   tasks:
-    - name: Delete Kubernetes manifests in reverse dependency order
+    - name: Delete workloads and configs (safe order)
       shell: |
+        set -e
         echo "Deleting Services..."
-        kubectl delete -f {{ k8s_base_path }}/services/ --ignore-not-found
+        kubectl delete -f {{ k8s_base_path }}/services/ --ignore-not-found --wait=false
 
         echo "Deleting Deployments..."
-        kubectl delete -f {{ k8s_base_path }}/deployments/ --ignore-not-found
+        kubectl delete -f {{ k8s_base_path }}/deployments/ --ignore-not-found --wait=false
 
         echo "Deleting Jobs..."
-        kubectl delete -f {{ k8s_base_path }}/jobs/ --ignore-not-found
+        kubectl delete -f {{ k8s_base_path }}/jobs/ --ignore-not-found --wait=false
 
-        echo "Deleting Databases (StatefulSets & PVCs)..."
-        kubectl delete -f {{ k8s_base_path }}/databases/ --ignore-not-found
+        echo "Deleting StatefulSets & PVCs (databases)..."
+        kubectl delete -f {{ k8s_base_path }}/databases/ --ignore-not-found --wait=false
 
         echo "Deleting ConfigMaps, Secrets, and Ingress..."
-        kubectl delete -f {{ k8s_base_path }}/config/ --ignore-not-found
+        kubectl delete -f {{ k8s_base_path }}/config/ --ignore-not-found --wait=false
 
-        echo "All Kubernetes resources deleted."
+        echo "Releasing PersistentVolumes (not deleting definitions)..."
+        for pv in $(kubectl get pv -o name | grep -E "postgres-auth-pv|postgres-messaging-pv"); do
+          kubectl patch $pv -p '{"spec":{"claimRef":null}}' --type=merge || true
+        done
+
+        echo "Deleting monitoring namespace..."
+        kubectl delete namespace {{ monitoring_namespace }} --ignore-not-found --wait=false
+
+        echo "Deleting ingress-nginx admission webhook..."
+        kubectl delete validatingwebhookconfiguration ingress-nginx-admission --ignore-not-found
+
+        echo "Cleanup commands issued (non-blocking)."
       args:
         executable: /bin/bash
 
+    - name: 🧹 Wait briefly to allow deletions to start
+      pause:
+        seconds: 10
+
+    - name: Remove finalizers from stuck PVCs and PVs
+      shell: |
+        for res in pvc pv; do
+          echo "Checking $res..."
+          for obj in $(kubectl get $res -A --no-headers | awk '$3=="Terminating" || $5=="Terminating"{print $2}'); do
+            echo "Removing finalizers from $res/$obj"
+            kubectl patch $res $obj -p '{"metadata":{"finalizers":null}}' --type=merge || true
+          done
+        done
+      args:
+        executable: /bin/bash
 
     - name: Verify cleanup
       shell: |
-        echo "Pods:"
-        kubectl get pods
+        echo "Namespaces:"
+        kubectl get ns
         echo ""
-        echo "Services:"
-        kubectl get svc
+        echo "PersistentVolumes:"
+        kubectl get pv
+        echo ""
+        echo "PersistentVolumeClaims:"
+        kubectl get pvc -A
       register: verify_output
       changed_when: false
 

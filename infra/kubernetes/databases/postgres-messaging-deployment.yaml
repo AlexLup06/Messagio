@@ -63,5 +63,4 @@ spec:
         resources:
           requests:
             storage: 2Gi
-        # Optional: uncomment for SSD-backed persistent disks
-        storageClassName: manual
+        storageClassName: sc-messaging

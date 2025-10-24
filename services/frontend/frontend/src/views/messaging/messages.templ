@@ -39,7 +39,7 @@ templ MessagesContainer(messages []*proto.Message, conversationId, userId, first
 			});
 		"
 		hx-get={ "/chats/" + conversationId + "/messages/latest?isGroup=" + strconv.FormatBool(isGroup) }
-		hx-trigger="every 20s"
+		hx-trigger="every 3s"
 		hx-vals='js:{ lastMessageId: document.querySelector("#messages .message:last-child")?.dataset.id }'
 		hx-swap="beforeend"
 	>

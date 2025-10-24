@@ -7,8 +7,11 @@ spec:
     storage: 2Gi
   accessModes:
     - ReadWriteOnce
-  storageClassName: manual
+  storageClassName: sc-auth
   persistentVolumeReclaimPolicy: Retain
+  claimRef:
+    namespace: default
+    name: postgres-data-postgres-auth-0
   csi:
     driver: pd.csi.storage.gke.io
     volumeHandle: projects/agisit-2526-website-1117011/zones/europe-west1-b/disks/postgres-auth-disk

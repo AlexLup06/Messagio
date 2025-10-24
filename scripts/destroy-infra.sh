@@ -1,7 +1,8 @@
 #!/bin/bash
 set -e
 
-terraform destroy \
+
+cd infra/terraform && terraform destroy \
   -target=google_compute_firewall.cluster_rules \
   -target=google_compute_firewall.internal \
   -target=google_compute_instance.master \

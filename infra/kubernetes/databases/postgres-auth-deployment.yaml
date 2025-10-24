@@ -39,19 +39,19 @@ spec:
               valueFrom:
                 secretKeyRef:
                   name: app-secrets
-                  key: POSTGRESQL_AUTH_PASSWORD # Reference the password in app-secrets
+                  key: POSTGRESQL_AUTH_PASSWORD
             - name: POSTGRES_USER
-              value: "admin" # Set the admin user for the auth database
+              value: "admin"
             - name: POSTGRES_DB
               valueFrom:
                 configMapKeyRef:
                   name: app-config
-                  key: POSTGRESQL_AUTH_DATABASE # Reference the database name in app-config
+                  key: POSTGRESQL_AUTH_DATABASE
             - name: POSTGRES_HOST
               valueFrom:
                 configMapKeyRef:
                   name: app-config
-                  key: POSTGRESQL_AUTH_HOST # Reference the host in app-config
+                  key: POSTGRESQL_AUTH_HOST
           volumeMounts:
             - name: postgres-data
               mountPath: /var/lib/postgresql/data
@@ -64,4 +64,4 @@ spec:
         resources:
           requests:
             storage: 2Gi
-        storageClassName: manual
+        storageClassName: sc-auth

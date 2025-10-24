@@ -7,11 +7,30 @@
 5. ansible-install-nginx-ingress.yml
 6. ansible-setup-gcepd.yml
 7. ansible-install-gce-csi-driver.yml
-8. ansible-create-standard-storageclass.yml
-9. ansible-setup-artifact-pull-access.yml
-10. ansible-start-depolyment.yml
-11. ansible-install-monitoring.yml
-12. ansible-delete-deployment.yml
+8. ansible-setup-artifact-pull-access.yml
+9. ansible-start-depolyment.yml
+10. ansible-install-monitoring.yml
+11. ansible-delete-deployment.yml
+
+root@master:~# kubectl exec -it postgres-messaging-0 -- bash
+root@postgres-messaging-0:/# su postgres
+postgres@postgres-messaging-0:/$ psql -U admin -d postgres
+psql (16.2 (Debian 16.2-1.pgdg120+2))
+Type "help" for help.
+
+postgres=# SELECT datname FROM pg_database;
+datname
+
+---
+
+postgres
+auth_db
+template1
+template0
+(4 rows)
+
+postgres=# exit
+postgres@postgres-messaging-0:/$ exit
 
 add data-source in grafana: http://prometheus-operated.monitoring.svc.cluster.local:9090
 import dashboards with IDs: 315, 1860, 6417, 3662

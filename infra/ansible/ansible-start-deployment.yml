@@ -3,6 +3,8 @@
   become: yes
   become_user: root
   become_method: sudo
+  vars:
+    monitoring_namespace: monitoring
 
   tasks:
     - name: Copy all Kubernetes manifests to master node
@@ -20,6 +22,12 @@
       register: delete_webhook
       changed_when: "'deleted' in delete_webhook.stdout"
 
+    - name: Apply custom StorageClasses (sc-auth, sc-messaging)
+      shell: |
+        kubectl apply -f /home/ubuntu/kubernetes/storage-classes/
+      args:
+        chdir: "/home/ubuntu/kubernetes/"
+
     - name: Apply ConfigMaps, Secrets, and Ingress
       shell: |
         kubectl apply -f /home/ubuntu/kubernetes/config/
@@ -31,6 +39,10 @@
         kubectl apply -f /home/ubuntu/kubernetes/persistent-volumes/
       args:
         chdir: /home/ubuntu/kubernetes/
+
+    - name: Create monitoring namespace
+      shell: kubectl create namespace {{ monitoring_namespace }} --dry-run=client -o yaml | kubectl apply -f -
+      changed_when: false
 
     - name: Deploy Postgres databases
       shell: |

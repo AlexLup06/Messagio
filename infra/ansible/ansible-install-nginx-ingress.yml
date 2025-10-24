@@ -5,6 +5,8 @@
   vars:
     ingress_manifest_url: "https://raw.githubusercontent.com/kubernetes/ingress-nginx/main/deploy/static/provider/baremetal/deploy.yaml"
     ingress_namespace: "ingress-nginx"
+    http_nodeport: 30080
+    https_nodeport: 30443
 
   tasks:
     - name: Ensure Kubernetes cluster is reachable
@@ -31,6 +33,18 @@
       delay: 10
       changed_when: false
 
+    - name: Set fixed NodePorts (HTTP {{ http_nodeport }}, HTTPS {{ https_nodeport }})
+      shell: |
+        kubectl -n {{ ingress_namespace }} patch svc ingress-nginx-controller \
+          -p '{"spec":{"ports":[
+            {"name":"http","port":80,"nodePort":{{ http_nodeport }},"protocol":"TCP","targetPort":"http"},
+            {"name":"https","port":443,"nodePort":{{ https_nodeport }},"protocol":"TCP","targetPort":"https"}
+          ]}}'
+      args:
+        executable: /bin/bash
+      register: ingress_patch
+      changed_when: "'patched' in ingress_patch.stdout or 'configured' in ingress_patch.stdout"
+
     - name: Display ingress-nginx service info
       command: kubectl get svc -n {{ ingress_namespace }}
       register: ingress_svc
@@ -41,5 +55,5 @@
         msg:
           - "NGINX Ingress Controller (DaemonSet) deployed successfully!"
           - "{{ ingress_svc.stdout }}"
-          - "Ingress reachable on http://<any-worker-ip>:30080"
+          - "Ingress reachable on:  http://<any-worker-ip>:{{ http_nodeport }}"
           - "Ingress namespace: {{ ingress_namespace }}"

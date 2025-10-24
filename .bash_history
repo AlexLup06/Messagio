@@ -475,3 +475,6 @@ gcloud compute ssh --zone "europe-west1-b" "master" --project "agisit-2526-websi
 ip route | grep 10.96
 gcloud compute ssh --zone "europe-west1-b" "master" --project "agisit-2526-website-1117011"
 exit
+gcloud compute ssh --zone "europe-west1-b" "master" --project "agisit-2526-website-1117011"
+quit
+exit

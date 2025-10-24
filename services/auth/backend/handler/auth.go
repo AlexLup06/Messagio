@@ -1,7 +1,6 @@
 package handler
 
 import (
-	"fmt"
 	"log"
 	"net/http"
 	"net/http/httputil"
@@ -40,10 +39,6 @@ func NewAuthHandler(
 }
 
 func (h *AuthHandler) Routes(dbHandleMiddleware gin.HandlerFunc, ensureLoggedInMiddleware gin.HandlerFunc) {
-	h.router.Use(func(c *gin.Context) {
-		fmt.Println("Auth service got request:", c.Request.Method, c.Request.URL.Path)
-		c.Next()
-	})
 	authRouter := h.router.Group("/api/auth", dbHandleMiddleware)
 
 	authRouter.POST("/public/login", h.loginWithEmailPOST)
@@ -52,10 +47,8 @@ func (h *AuthHandler) Routes(dbHandleMiddleware gin.HandlerFunc, ensureLoggedInM
 	authRouter.POST("/public/logout", h.logoutPOST)
 
 	authRouter.POST("/private/delete-account", h.deleteUserPOST)
-	authRouter.POST("/private/update-password", h.updatePasswordPOST)
 
 	authRouter.POST("/private/refresh", h.refreshTokenPOST)
-	authRouter.GET("/private/userInfo", h.userInfoGET)
 }
 
 func (h *AuthHandler) loginWithEmailPOST(ctx *gin.Context) {
@@ -242,47 +235,6 @@ func (h *AuthHandler) logoutPOST(ctx *gin.Context) {
 	if err != nil {
 		ctx.Status(http.StatusInternalServerError)
 	}
-}
-
-func (h *AuthHandler) updatePasswordPOST(ctx *gin.Context) {
-	email, ok := ctxHelpers.EmailCtx(ctx.Request.Context())
-	if !ok {
-		ctx.Redirect(http.StatusFound, "/auth/login")
-		return
-	}
-	ctxHelpers.SetKV(ctx, "email", email)
-
-	var requestUpdatePasswordRequest service.RequestUpdatePasswordRequest
-	err := ctx.ShouldBind(&requestUpdatePasswordRequest)
-	if err != nil {
-		// TODO: Wrong request
-		render.Render(ctx, http.StatusUnprocessableEntity, auth.UpdatePasswordForm())
-		return
-	}
-
-	userInfo, err := h.authService.LoginWithEmail(ctx.Request.Context(), requestUpdatePasswordRequest.Email, requestUpdatePasswordRequest.OldPassword)
-	if err != nil {
-		// TODO: render form but with keeping new password and saying that old password is wrong
-		ctxHelpers.SetKV(ctx, "wrong-old-password", "true")
-		ctxHelpers.SetKV(ctx, "new-password", requestUpdatePasswordRequest.NewPassword)
-		render.Render(ctx, http.StatusUnprocessableEntity, auth.UpdatePasswordForm())
-		return
-	}
-
-	err = h.authService.UpdateUserPassword(ctx.Request.Context(), userInfo.UserId, requestUpdatePasswordRequest.NewPassword)
-	if err != nil {
-		//TODO: say something has gone wrong and they should try another time
-		render.Render(ctx, http.StatusUnprocessableEntity, auth.UpdatePasswordForm())
-		return
-	}
-
-	// show confirm update password
-	ctx.Writer.Header().Set("HX-Redirect", "/auth/successfull-update-password")
-	ctx.Status(200)
-}
-
-func (h *AuthHandler) userInfoGET(ctx *gin.Context) {
-
 }
 
 func (h *AuthHandler) refreshTokenPOST(ctx *gin.Context) {
