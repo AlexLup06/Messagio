@@ -1,3 +1,10 @@
 infra/kubernetes/config/app-secrets.yaml
 *.env
 infra/ansible/credentials/*
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+.terraform.lock.hcl
