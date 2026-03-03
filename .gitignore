@@ -2,8 +2,15 @@ infra/kubernetes/config/app-secrets.yaml
 *.env
 infra/ansible/credentials/*
 
+.ssh/
+.docker/
+.ansible/
+.vscode/
+logs/
+
 # Terraform
 .terraform/
+.terraform.d/
 *.tfstate
 *.tfstate.*
 crash.log
