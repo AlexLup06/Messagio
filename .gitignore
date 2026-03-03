@@ -8,3 +8,10 @@ infra/ansible/credentials/*
 *.tfstate.*
 crash.log
 .terraform.lock.hcl
+
+# Secrets / credentials
+**/*key.json
+**/*-key.json
+**/*service-account*.json
+**/*sa-key*.json
+infra/credentials/
