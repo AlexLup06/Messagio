@@ -1,161 +1,43 @@
-# AGISIT 2025 Project Report
+# Cloud-Native Messaging Platform
 
-**Group Number:** 47  
-**Group Member:** Alexander Lupatsiy (IST1117011)
+This project is a personal exploration into building and deploying a highly available, microservices-based messaging application. The primary goal was to gain hands-on experience with modern DevOps practices, specifically focusing on Infrastructure as Code (IaC) with Terraform, automated configuration with Ansible, and container orchestration with Kubernetes on Google Cloud Platform (GCP).
 
----
+## System Architecture
 
-## Local Development
+The application is built using a microservices approach to ensure modularity and independent scalability. Each service is written in Go and designed to handle specific domain logic:
 
-run `docker compose -f docker-compose.dev.yaml up` to start the containers in one terminal and `make dev` inside another.
+* **Auth Service**: A centralized identity provider managing user registrations, JWT-based session handling, and credential storage. It supports extensible authentication methods, including 2FA.
+* **Messaging Service**: The core engine for communication, handling the creation of conversation threads, participant management, and real-time message delivery.
+* **Gateway Service**: Acts as the single point of entry for the system, providing a reverse proxy that routes traffic to the internal microservices while managing request validation.
+* **Web Frontend**: A server-side rendered interface built with Go templates, using HTMX and Alpine.js to provide a dynamic, single-page application feel without the complexity of a heavy JavaScript framework.
 
-This will start up the applicaiton which will be available on `localhost:3000`.
+## Infrastructure and Automation
 
-## Running production application on GCP
+The project emphasizes a fully automated deployment pipeline, moving from raw cloud resources to a functional cluster with minimal manual intervention.
 
-First make sure to create a serivce account on GCP with the role **Owner**. Copy the JSON token file into `/infra/credentials`. Next change `PROJECT_ID`,`REGION` and `KEY_FILE` inside the build script. Finally build and push the images by running `./scripts/build_and_push.sh` in the project root. You have now successfully uploaded the images to GCP artifact registry.
+### Infrastructure as Code (Terraform)
+The underlying GCP environment is provisioned using Terraform. This includes the creation of a custom Virtual Private Cloud (VPC), subnets, and firewall rules. The compute layer consists of dedicated Virtual Machines for a Kubernetes control plane and worker nodes, with GCE Persistent Disks attached for stateful data storage.
 
-First run `just start` and `just mgmt`. Now you need to build the infrastructure on GCP by going into `infra/terraform` and running `terraform validate`,`terraform plan` and `terraform apply`. This will porvision the infrastructure and print the IPs of the master and the workers. Paste them into `infra/ansible/gcphost`.
+### Configuration Management (Ansible)
+Once the virtual hardware is provisioned, Ansible playbooks are used to:
+* Bootstrap the Kubernetes cluster by installing Docker, Kubeadm, and Kubelet.
+* Configure the networking layer using the Calico Container Network Interface (CNI).
+* Set up the GCE Persistent Disk CSI driver to allow Kubernetes pods to dynamically claim cloud storage.
+* Deploy the NGINX Ingress Controller to manage external HTTP(S) traffic.
 
-To now set up the VMs and start the deployment first open up `infra/ansible/global_vars.cfg` and change the values according to yours. Now you can finally run `./scripts/run-full-ansible.sh` from the project root. I encoutered some ssh timeout issues. Just restart the playbook. This is just network issues. You have now successfully started the application and visit it on `http://<any-worker-node-ip>:30080` and check out grafana on `http://<any-worker-node-ip>:30300`.
+### Containerization and Management
+Every component is containerized using multi-stage Docker builds to ensure small, secure production images. To maintain a consistent development and deployment environment, a specialized "Management Container" is used. This container comes pre-loaded with the Google Cloud SDK, Terraform, and Ansible, ensuring that deployment commands work identically regardless of the host machine.
 
----
+## Data Persistence
 
-## 📺 Project Videos
+State is managed through two isolated PostgreSQL databases, with schema migrations handled by `sql-migrate`:
+* **Auth Database**: Stores user profiles, hashed credentials, and active session tokens.
+* **Messaging Database**: Stores the social graph (conversations and participants) and the full history of exchanged messages.
 
-- **Uncut version (45 min)** – includes full infrastructure setup and deployment:  
-  [https://youtu.be/5uFe-1PtRFQ](https://youtu.be/5uFe-1PtRFQ)
-- **Cut version (9 min)** – short overview of the project:  
-  [https://youtu.be/t1l7ggZTOSA](https://youtu.be/t1l7ggZTOSA)
+## Deployment Workflow
 
----
-
-## 🧠 Introduction
-
-This project was developed for the AGISIT course to put into practice what we’ve learned about cloud infrastructure, automation, and containerization.  
-The goal was to design and deploy a simple but functional web application using a **microservices architecture** on a **public cloud provider**.
-
-I built an **instant messaging web app** where users can register, log in, and chat with others in private or group conversations.  
-The backend was developed in **Go** using the **Gin framework**, and the frontend was built with **HTMX** and **Templ** to keep everything server-driven and lightweight.  
-Data is stored in **PostgreSQL** databases managed through **GORM**.
-
-For local development, I used **Docker Compose**, and for production, the system was deployed on a **self-hosted Kubernetes cluster** managed entirely with **Infrastructure as Code** tools.  
-This project helped me understand how different technologies like Docker, Kubernetes, Terraform, and Ansible work together to create a scalable and reproducible system.
-
----
-
-## 🏗️ Architecture
-
-The system follows a **microservices architecture**, where each main component runs as an independent service.  
-The user interacts with the app through the **Ingress Controller**, which routes incoming HTTP requests into the cluster.
-
-### Core Services:
-
-- **Gateway:** Handles authentication checks and routes traffic to the correct service.
-- **Auth Service:** Manages login, registration, token validation, and refresh.
-- **Frontend Service:** Handles user interactions and communicates with backend services via gRPC.
-- **Messaging Service:** Manages conversations, messages, and participants stored in its own database.
-- **Monitoring Stack:** Prometheus and Grafana for real-time system health visualization.
-
-This architecture keeps the system modular, secure, and easy to scale or extend with new features.
-
----
-
-## ⚙️ Tools and Technologies
-
-### 🖥️ Web Stack
-
-- **Backend:** Go with Gin framework
-- **Frontend:** HTMX + Templ (server-driven SPA)
-- **Database:** PostgreSQL with GORM ORM
-- **Communication:** gRPC between services
-
-Each service runs as a separate Go server that communicates internally through gRPC.
-
----
-
-### 🐳 Docker
-
-Docker is used to containerize all components for a consistent development environment.  
-Each service runs in its own container, ensuring clean isolation and easy dependency management.
-
-#### Containers
-
-- `postgres-auth` – PostgreSQL for the Auth service
-- `postgres-messaging` – PostgreSQL for the Messaging service
-- `dev-frontend` – Node.js container for frontend development
-- `backend-migrations` – Runs DB migrations before backend startup
-- `auth` – Go service for authentication
-- `messaging` – Go service for message storage and delivery
-- `frontend` – Go frontend service (HTMX + Templ)
-- `gateway` – API gateway for request routing and authentication
-
-For **local development**, `docker-compose` orchestrates everything.  
-For **production**, images are pushed to a registry and deployed via Kubernetes.
-
----
-
-## ☁️ Infrastructure
-
-Infrastructure provisioning is fully automated using **Terraform** and **Ansible**.
-
-### Terraform creates:
-
-- Kubernetes **Master Node** (control plane)
-- Two **Worker Nodes** for workloads
-- **VPC Network** and **Subnetwork**
-- **Firewall rules** for cluster and external access
-- **Persistent Disks**:
-  - `postgres-auth-disk` – 2 GiB (Auth DB)
-  - `postgres-messaging-disk` – 2 GiB (Messaging DB)
-  - `grafana-disk` – 5 GiB (Monitoring data)
-
-Once the infrastructure is provisioned, **Ansible** handles the setup:
-
-- Installs dependencies
-- Configures Kubernetes
-- Deploys all services
-
-Kubernetes then manages deployment, scaling, and load balancing across the cluster.
-
----
-
-## 📊 Monitoring
-
-For monitoring, I deployed **Prometheus** and **Grafana** using an Ansible playbook.  
-Prometheus collects metrics from all services and nodes, while Grafana visualizes them through dashboards.  
-Grafana is exposed via **NodePort 30300** and uses a **persistent volume** to store its configuration and dashboards.
-
-Imported Grafana dashboards:
-
-- **315** – Kubernetes Cluster Monitoring
-- **1860** – Node Exporter Full
-- **6417** – Prometheus 2.0 Overview
-- **3662** – Kubernetes Pods Overview
-
-This gives a clear view of system performance and helps quickly detect potential issues.
-
----
-
-## 💾 Advanced Feature: Persistent State
-
-To ensure data persistence, I implemented **Persistent Volumes (PVs)** with the **Google Cloud CSI driver** and **Terraform**.  
-Three persistent disks were provisioned:
-
-- 2 GiB for Auth DB
-- 2 GiB for Messaging DB
-- 5 GiB for Grafana
-
-Each service uses a **Persistent Volume Claim (PVC)** to automatically attach the right disk.  
-If a pod or node fails, Kubernetes reattaches the same volume, keeping data safe and consistent.
-
-This makes the system fault-tolerant and ensures continuous service availability, even after restarts or rescheduling.
-
----
-
-## ✅ Summary
-
-This project demonstrates a full cloud-native deployment pipeline — from infrastructure provisioning with Terraform, configuration with Ansible, and container orchestration with Kubernetes, to monitoring and persistent data storage.  
-It shows how automation and containerization can be combined to build a reliable, scalable, and maintainable microservices-based web application.
-
----
+The workflow for this project follows a structured path:
+1.  **Build**: Binaries are compiled and Docker images are pushed to the Google Artifact Registry.
+2.  **Provision**: Terraform is initialized and applied to create the GCP infrastructure.
+3.  **Bootstrap**: Ansible playbooks are executed against the newly created VMs to initialize the Kubernetes cluster.
+4.  **Orchestrate**: Kubernetes manifests are applied to deploy the databases, microservices, and ingress rules into the cluster.
